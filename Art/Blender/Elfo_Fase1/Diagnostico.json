@@ -1,0 +1,81 @@
+{
+  "base": "C:\\Users\\aixav\\Documents\\Codex\\2026-12-05\\new-chat\\outputs\\Midnight_Ash_Combate_V3.blend",
+  "input_vertices": 26006,
+  "input_triangles": 29568,
+  "input_bones": 21,
+  "welded_surface_vertices": 13794,
+  "zones": {
+    "Hombro.L": [
+      60,
+      59,
+      59
+    ],
+    "Axila.L": [
+      51,
+      50,
+      54
+    ],
+    "Codo.L": [
+      66,
+      61,
+      68
+    ],
+    "Muneca.L": [
+      46,
+      55,
+      56
+    ],
+    "Rodilla.L": [
+      73,
+      77,
+      82
+    ],
+    "Hombro.R": [
+      55,
+      53,
+      54
+    ],
+    "Axila.R": [
+      48,
+      42,
+      49
+    ],
+    "Codo.R": [
+      54,
+      57,
+      64
+    ],
+    "Muneca.R": [
+      48,
+      50,
+      60
+    ],
+    "Rodilla.R": [
+      66,
+      78,
+      77
+    ],
+    "Pelvis_exterior": [
+      151,
+      154,
+      151
+    ],
+    "Cintura": [
+      136,
+      130,
+      134
+    ]
+  },
+  "vertices": 19050,
+  "triangles": 38108,
+  "quads": 4480,
+  "bones": 26,
+  "max_influences": 4,
+  "max_weight_error": 5.21540641784668e-08,
+  "root": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "twist_test_degrees": 41.249998586564885
+}
