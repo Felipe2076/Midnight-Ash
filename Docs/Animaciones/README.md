@@ -20,3 +20,7 @@ Para reproducir en Unity el paso de la demostración, estas son las velocidades 
 | Retroceso | 0,61 | 0,71 |
 
 En la rodada hacia atrás, el recorrido es de 1,31 m para el elfo y 1,53 m para el lobo. El impulso empieza al 15 % y acaba al 85 % del clip. Los FBX se reimportaron en Blender. La transición entre estados del Animator y la respuesta al control del jugador requieren una prueba en Unity.
+
+## Poses V3
+
+El elfo tiene guardia asimétrica, canalización y barrera. El lobo adelanta una garra en guardia y dispone de amenaza y protección. Se reanimaron hombros, codos y muñecas durante los ocho clips de movimiento y combate y se añadieron dos clips de pose por personaje. Cada FBX contiene diez acciones y su textura. La escena de Blender incluye las poses nuevas al final de la secuencia.
