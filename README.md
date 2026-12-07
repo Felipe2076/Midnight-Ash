@@ -24,3 +24,9 @@ Para probarlo, recibir un golpe dentro de la zona de impacto, esquivar el siguie
 ## Entrega para revisión
 
 Crear una rama desde `main` para cada avance y hacer commits que describan el cambio. Abrir un pull request con tres datos: qué funciona, cómo probarlo y qué queda pendiente para la siguiente persona.
+
+## Continuar el combate en Blender
+
+Abre Art/Blender/Parry/Elfo_Parry.blend o Lobo_Parry.blend con Blender 5.2.2 y pulsa Espacio. En el Action Editor puedes elegir ataque, parry y réplica. La réplica enlaza con el fotograma 7 del parry del elfo y el 8 del lobo.
+
+En Art/Blender/Combate_Animado/Midnight_Ash_Combate.mp4 puedes ver ambos personajes a 30 FPS. Los FBX de Assets/MidnightAsh/Personajes son versiones anteriores. Los parries editables más recientes están en Blender. La integración jugable y la validación en Unity siguen pendientes.
