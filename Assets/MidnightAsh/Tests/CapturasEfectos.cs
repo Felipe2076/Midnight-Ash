@@ -1,8 +1,10 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
@@ -30,6 +32,26 @@ namespace MidnightAsh.Tests
         void LateUpdate() => Guardar(Path.Combine(carpeta, $"{cuadro++:0000}.jpg"), false);
     }
 
+    /// <summary>Graba la pantalla del juego tal cual se ve, con el HUD y la tienda (solo con ventana: en batchmode
+    /// WaitForEndOfFrame no vuelve y la interfaz IMGUI no se dibuja).</summary>
+    class GrabadoraPantalla : MonoBehaviour
+    {
+        public string carpeta; public int cuadro; public string foto;
+
+        IEnumerator Start()
+        {
+            var fin = new WaitForEndOfFrame();
+            while (true)
+            {
+                yield return fin;
+                var tex = ScreenCapture.CaptureScreenshotAsTexture();
+                File.WriteAllBytes(Path.Combine(carpeta, $"{cuadro++:0000}.jpg"), tex.EncodeToJPG(92));
+                if (foto != null) { File.WriteAllBytes(foto, tex.EncodeToPNG()); foto = null; }
+                Destroy(tex);
+            }
+        }
+    }
+
     public class CapturasEfectos
     {
         const int FPS = 30;
@@ -54,10 +76,23 @@ namespace MidnightAsh.Tests
             grab = cam.gameObject.AddComponent<Grabadora>(); grab.cam = cam; grab.carpeta = video;
         }
 
-        void Seccion(string titulo) => File.AppendAllText(Path.Combine(carpeta, "secciones.txt"), $"{grab.cuadro}|{titulo}" + System.Environment.NewLine);
+        GrabadoraPantalla pantalla;
+        int Cuadro => pantalla ? pantalla.cuadro : grab.cuadro;
+        void Seccion(string titulo) => File.AppendAllText(Path.Combine(carpeta, "secciones.txt"), $"{Cuadro}|{titulo}" + System.Environment.NewLine);
+
+        // superar oleadas guarda el récord en PlayerPrefs: las capturas no deben tocar el del jugador
+        const string ClaveRecord = "MidnightAsh.RecordOleadas";
+        int? recordPrevio;
+
+        [SetUp]
+        public void GuardarRecord() => recordPrevio = PlayerPrefs.HasKey(ClaveRecord) ? PlayerPrefs.GetInt(ClaveRecord) : null;
 
         [TearDown]
-        public void Restaurar() => Time.captureFramerate = 0;
+        public void Restaurar()
+        {
+            Time.captureFramerate = 0;
+            if (recordPrevio.HasValue) PlayerPrefs.SetInt(ClaveRecord, recordPrevio.Value); else PlayerPrefs.DeleteKey(ClaveRecord);
+        }
 
         void Mirar(Vector3 desde, Vector3 hacia, float fov = 45f)
         {
@@ -281,6 +316,281 @@ namespace MidnightAsh.Tests
                 yield return Foto("combate");
             }
             yield return new WaitForSeconds(1.5f);
+        }
+
+        // ------------------------------------------------------------- recorrido jugable, con la interfaz
+        Vector3 velCam;
+
+        static bool Cruza(float t, float marca) => t <= marca && t + Time.deltaTime > marca;
+
+        /// <summary>Foto fija sin parar el recorrido: con ventana sale de la pantalla (con HUD), en batchmode de la cámara.</summary>
+        void Toma(string nombre)
+        {
+            var ruta = Path.Combine(carpeta, $"{n++:00}_{nombre}.png");
+            if (pantalla) pantalla.foto = ruta; else grab.Guardar(ruta, true);
+        }
+
+        /// <summary>Cámara de tercera persona: detrás del foco, mirando hacia la acción, sin meterse en las ruinas.</summary>
+        float ladoCam = 1f;
+
+        /// <summary>Qué parte del tramo ojo→meta está libre de escenario (los personajes no cuentan); punto, hasta dónde se puede ir.</summary>
+        static float Libre(Vector3 ojo, Vector3 meta, out Vector3 punto)
+        {
+            var rayo = meta - ojo; float largo = rayo.magnitude; punto = meta;
+            foreach (var h in Physics.SphereCastAll(ojo, 0.3f, rayo / largo, largo, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance))
+                if (!h.collider.GetComponentInParent<Combatiente>()) { float d = Mathf.Max(0.8f, h.distance - 0.1f); punto = ojo + rayo / largo * d; return d / largo; }
+            return 1f;
+        }
+
+        /// <summary>El primer punto de vista sin escenario delante, girando alrededor del foco desde detrás (respecto a hacia).</summary>
+        Vector3 Vista(Vector3 foco, Vector3 hacia, float dist, float alto)
+        {
+            var dir = (hacia - foco).ToPlanoTest().normalized; var ojo = foco + Vector3.up * 1.4f;
+            foreach (float g in new[] { 0f, 30f, -30f, 60f, -60f, 90f, -90f, 120f, -120f })
+            {
+                var p = foco - Quaternion.Euler(0f, g, 0f) * dir * dist + Vector3.up * alto;
+                if (Libre(ojo, p, out _) > 0.98f) return p;
+            }
+            return foco - dir * dist * 0.5f + Vector3.up * (alto + 3f);
+        }
+
+        void Seguir(Vector3 foco, Vector3 hacia, float dist = 5.2f, float alto = 2.4f, float lado = 1.1f, float suave = 0.35f)
+        {
+            var dir = (hacia - foco).ToPlanoTest(); if (dir.sqrMagnitude < 0.04f) dir = elfo.transform.forward; dir.Normalize();
+            var ojo = foco + Vector3.up * 1.4f; var lat = Vector3.Cross(Vector3.up, dir);
+            // si una columna tapa, antes que pegarse a la nuca: el otro lado, o más alto
+            float fA = Libre(ojo, foco - dir * dist + lat * lado * ladoCam + Vector3.up * alto, out var meta);
+            if (fA < 0.9f)
+            {
+                float fB = Libre(ojo, foco - dir * dist - lat * lado * ladoCam + Vector3.up * alto, out var pB);
+                float fC = Libre(ojo, foco - dir * dist * 0.75f + Vector3.up * (alto + 2.2f), out var pC);
+                if (fB > fA + 0.2f && fB >= fC) { ladoCam = -ladoCam; meta = pB; }
+                else if (fC > fA + 0.2f) meta = pC;
+            }
+            cam.transform.position = Vector3.SmoothDamp(cam.transform.position, meta, ref velCam, suave);
+            var mira = Quaternion.LookRotation(Vector3.Lerp(foco, hacia, 0.4f) + Vector3.up * 1.1f - cam.transform.position);
+            cam.transform.rotation = Quaternion.Slerp(cam.transform.rotation, mira, 1f - Mathf.Exp(-Time.deltaTime / 0.15f));
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 55f, 0.1f);
+        }
+
+        IEnumerator Plano(Vector3 pos, Quaternion rot, float seg, float fov = 55f)
+        {
+            Vector3 p0 = cam.transform.position; var r0 = cam.transform.rotation; float f0 = cam.fieldOfView;
+            for (float t = 0f; t < seg; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / seg);
+                cam.transform.SetPositionAndRotation(Vector3.Lerp(p0, pos, k), Quaternion.Slerp(r0, rot, k)); cam.fieldOfView = Mathf.Lerp(f0, fov, k);
+                yield return null;
+            }
+            cam.transform.SetPositionAndRotation(pos, rot); cam.fieldOfView = fov; velCam = Vector3.zero;
+        }
+
+        /// <summary>Como ControlJugador.Andar: desplazamiento y animación al mismo ritmo, para que los pies no patinen.</summary>
+        void Andar(string clip, Vector3 dir, float vel)
+        {
+            var c = modo.control; float clipVel = clip == "Carrera" ? c.correr : c.andar;
+            elfo.Encarar(elfo.transform.position + dir);
+            elfo.Locomocion(clip, c.ritmo * Mathf.Max(vel / clipVel, 0.5f));
+            elfo.Mover(dir.normalized * vel * c.ritmo);
+        }
+
+        /// <summary>Lleva al elfo por la NavMesh hasta el destino, corriendo y andando al final, con la cámara detrás.</summary>
+        IEnumerator Ir(Vector3 destino, float maxSeg = 14f)
+        {
+            var camino = new NavMeshPath();
+            NavMesh.CalculatePath(elfo.transform.position, destino, NavMesh.AllAreas, camino);
+            var esquinas = camino.corners.Length > 0 ? camino.corners.ToList() : new List<Vector3> { destino };
+            int i = 0;
+            for (float t = 0f; i < esquinas.Count && t < maxSeg; t += Time.deltaTime)
+            {
+                var d = (esquinas[i] - elfo.transform.position).ToPlanoTest();
+                if (d.magnitude < (i == esquinas.Count - 1 ? 0.35f : 0.6f)) { i++; continue; }
+                float queda = d.magnitude; for (int k = i; k < esquinas.Count - 1; k++) queda += Vector3.Distance(esquinas[k], esquinas[k + 1]);
+                if (queda > 2.5f) Andar("Carrera", d, modo.control.correr); else Andar("Avance", d, modo.control.andar);
+                Seguir(elfo.transform.position, elfo.transform.position + elfo.transform.forward * 4f);
+                yield return null;
+            }
+            elfo.Locomocion("Guardia", 1f);
+        }
+
+        /// <summary>Pelea como un jugador: corre al enemigo más cercano, conjuro a media distancia, tajos de cerca,
+        /// parry cuando el enemigo golpea y réplica si lo deja aturdido. Se cura si baja del 40 % (es un recorrido, no una prueba).</summary>
+        IEnumerator Pelear(float maxSeg, System.Func<bool> fin, Combatiente preferido = null)
+        {
+            float conjuro = 0f, parry = 0f; int golpe = 0;
+            for (float t = 0f; t < maxSeg && !fin(); t += Time.deltaTime)
+            {
+                var yo = elfo.transform.position;
+                var obj = preferido && preferido.Atributos.Vivo && Vector3.Distance(preferido.transform.position, yo) < 12f ? preferido
+                        : Enemigo.Vivos.Where(e => e && e.Combatiente.Atributos.Vivo).Select(e => e.Combatiente).OrderBy(c => Vector3.Distance(c.transform.position, yo)).FirstOrDefault();
+                var a = elfo.Atributos; if (a.Vida < a.vidaMax * 0.4f) a.Curar(a.vidaMax * 0.5f);
+                if (obj)
+                {
+                    elfo.Objetivo = obj;
+                    var d = (obj.transform.position - yo).ToPlanoTest(); float dist = d.magnitude;
+                    var acc = obj.Accion;
+                    if (elfo.PuedeReplicar) elfo.Replicar();
+                    else if (acc != null && acc.tipo == TipoMovimiento.Ataque && dist < 2.8f && t > parry) { elfo.Ejecutar("Parry"); parry = t + 1.5f; }
+                    else if (elfo.Libre)
+                    {
+                        elfo.Encarar(obj.transform.position);
+                        if (dist > 3f && dist < 10f && t > conjuro && elfo.Ejecutar("Conjuro")) conjuro = t + 4f;
+                        else if (dist > 6f) Andar("Carrera", d, modo.control.correr);
+                        else if (dist > 2f) Andar("Avance", d, modo.control.andar * 1.3f);
+                        else if (!elfo.Ejecutar(++golpe % 4 == 0 ? "Contraataque" : "Ataque")) elfo.Locomocion("Guardia", 1f);
+                    }
+                    Seguir(yo, obj.transform.position, 5.6f, 2.7f);
+                }
+                else { elfo.Locomocion("Guardia", 1f); Seguir(yo, yo + elfo.transform.forward * 4f, 6f, 3f); }
+                yield return null;
+            }
+        }
+
+        IEnumerator Elegir(Tienda t, Arma a)
+        {
+            var col = t.catalogo.Where(x => x && x.tipo == a.tipo).ToList();
+            for (int i = 0; i < 10 && t.Seleccionada != a; i++)
+            {
+                var sel = t.Seleccionada;
+                t.Navegar(!sel || sel.tipo != a.tipo ? new Vector2Int(a.tipo == TipoArma.Magica ? 1 : -1, 0)
+                                                     : new Vector2Int(0, col.IndexOf(sel) < col.IndexOf(a) ? -1 : 1));
+                yield return new WaitForSeconds(0.45f);
+            }
+        }
+
+        /// <summary>Un minuto y medio de partida en el mapa de Yorkaz: vista aérea, el puesto y su tienda, la primera
+        /// oleada y el guardián de la quinta. Lanzado con ventana (sin -batchmode) graba la pantalla con el HUD.</summary>
+        [UnityTest, Explicit, Category("Capturas")]
+        public IEnumerator CapturarRecorrido()
+        {
+            yield return Cargar("Oleadas_Mapa");
+            if (!Application.isBatchMode)
+            {
+#if UNITY_EDITOR
+                UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1600, 900, "Recorrido Midnight Ash");
+                var vista = System.Type.GetType("UnityEditor.GameView,UnityEditor.CoreModule") ?? System.Type.GetType("UnityEditor.GameView,UnityEditor");
+                if (vista != null) UnityEditor.EditorWindow.GetWindow(vista).Focus();
+#endif
+                Object.Destroy(grab);
+                for (int i = 0; i < 5; i++) yield return null;
+                var video = Path.Combine(carpeta, "video");
+                foreach (var f in Directory.GetFiles(video)) File.Delete(f);
+                pantalla = cam.gameObject.AddComponent<GrabadoraPantalla>(); pantalla.carpeta = video;
+            }
+            var e0 = elfo.transform.position; var br = modo.brasero.transform.position;
+            elfo.Atributos.Escalar(0.06f);   // Cargar lo dejó ×100: con ×6 el HUD enseña los golpes
+            var restante = typeof(ModoOleadas).GetProperty(nameof(ModoOleadas.Restante));
+            var numero = typeof(ModoOleadas).GetProperty(nameof(ModoOleadas.Numero));
+            var puntos = Object.FindObjectsByType<PuntoAparicion>();
+            var centro = puntos.Aggregate(br, (a, p) => a + p.transform.position) / (puntos.Length + 1);
+            var frente = modo.puestoTienda; var puesto = frente.parent;
+            var haciaEntrada = (e0 - br).ToPlanoTest().normalized;
+            float ang0 = Mathf.Atan2(haciaEntrada.x, haciaEntrada.z) * Mathf.Rad2Deg;
+
+            Seccion("El mapa de Yorkaz");
+            for (float t = 0f; t < 7f; t += Time.deltaTime)
+            {
+                restante.SetValue(modo, 45f);
+                float a = (ang0 - 35f + t * 9f) * Mathf.Deg2Rad;
+                Mirar(centro + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 36f + Vector3.up * 21f, centro, 55f);
+                if (Cruza(t, 3.5f)) Toma("vista_aerea");
+                yield return null;
+            }
+
+            Seccion("Preparación: la oleada llega en 45 s");
+            var fw = elfo.transform.forward; var detras = e0 - fw * 5f + elfo.transform.right * 1.1f + Vector3.up * 2.4f;
+            yield return Plano(detras, Quaternion.LookRotation(e0 + fw * 2f + Vector3.up * 1.1f - detras), 2.4f);
+            yield return new WaitForSeconds(0.6f); Toma("preparacion");
+
+            Seccion("Camino al puesto del herrero");
+            elfo.GetComponent<Bolsa>().Ganar(1200);   // la ceniza de varias oleadas, para enseñar la tienda
+            yield return Ir(frente.position);
+            for (float t = 0f; t < 0.8f; t += Time.deltaTime) { elfo.Encarar(puesto.position); Seguir(elfo.transform.position, puesto.position, 4.2f, 2.2f); yield return null; }
+            Toma("puesto_llegada");
+
+            Seccion("La tienda: elegir, comprar, mejorar y equipar");
+            var tienda = modo.tienda;
+            tienda.Abrir();
+            yield return Plano(tienda.enfoque.position, tienda.enfoque.rotation, 1.3f, 50f);
+            Toma("tienda_abierta");
+            var hoz = tienda.catalogo.Find(x => x.nombre == "Hoz de ceniza");
+            var orbe = tienda.catalogo.Find(x => x.nombre == "Orbe de brasa");
+            yield return Elegir(tienda, hoz); yield return new WaitForSeconds(0.5f);
+            tienda.Comprar(hoz); yield return new WaitForSeconds(1.2f); Toma("tienda_compra");
+            tienda.Comprar(hoz); yield return new WaitForSeconds(1.2f);   // mejora a nivel 2
+            yield return Elegir(tienda, orbe); yield return new WaitForSeconds(0.5f);
+            tienda.Comprar(orbe); yield return new WaitForSeconds(1.5f); Toma("tienda_orbe");
+            tienda.Cerrar(); modo.control.Habilitado = false;   // Cerrar devuelve el control al jugador: aquí lo lleva el recorrido
+
+            Seccion("Hoz de ceniza y orbe de brasa");
+            var e1 = elfo.transform.position; var haciaAltar = (br - e1).ToPlanoTest().normalized;
+            for (float t = 0f; t < 4.5f; t += Time.deltaTime)
+            {
+                elfo.Encarar(e1 + haciaAltar);
+                float a = (-50f + t * 22f) * Mathf.Deg2Rad;
+                var p = e1 + (haciaAltar * Mathf.Cos(a) + Vector3.Cross(Vector3.up, haciaAltar) * Mathf.Sin(a)) * 2.7f + Vector3.up * 1.5f;
+                var r = Quaternion.LookRotation(e1 + Vector3.up * 1.05f - p);
+                float k = Mathf.SmoothStep(0f, 1f, t / 1.2f);
+                cam.transform.SetPositionAndRotation(Vector3.Lerp(cam.transform.position, p, k), Quaternion.Slerp(cam.transform.rotation, r, k));
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 50f, k);
+                if (Cruza(t, 1.6f)) Toma("armas");
+                if (Cruza(t, 2.4f)) elfo.Ejecutar("Ataque");
+                yield return null;
+            }
+            yield return Ir(Vector3.Lerp(e0, br, 0.3f), 6f);
+
+            Seccion("Primera oleada: Necrófagos y Sombras");
+            modo.EmpezarOleada();
+            for (int i = 0; i < 2; i++) modo.Aparecer(modo.prefabSombra);   // la tabla trae Sombras desde la oleada 3
+            var yo0 = elfo.transform.position; var alto = Vista(yo0, centro, 7f, 6.5f);
+            yield return Plano(alto, Quaternion.LookRotation(Vector3.Lerp(yo0, centro, 0.5f) - alto), 1.6f, 60f);
+            yield return new WaitForSeconds(1.2f); Toma("oleada_llega");
+            float t0 = Time.time; bool tomas = false;
+            yield return Pelear(32f, () =>
+            {
+                if (!tomas && Time.time - t0 > 7f) { tomas = true; Toma("combate"); }
+                return modo.Estado != ModoOleadas.Fase.Oleada;
+            });
+            foreach (var e in Enemigo.Vivos.ToList()) if (e) e.Combatiente.Matar();   // por si alguna Sombra se queda en su charco
+
+            Seccion("Oleada superada");
+            for (float t = 0f; t < 3f; t += Time.deltaTime)
+            {
+                elfo.Locomocion("Guardia", 1f); var yo = elfo.transform.position;
+                Seguir(yo, yo + elfo.transform.forward * 4f, 6.5f, 3.2f);
+                if (Cruza(t, 1.2f)) Toma("oleada_superada");
+                yield return null;
+            }
+
+            Seccion("Oleada 5: el guardián despierta");
+            numero.SetValue(modo, 5); modo.EmpezarOleada();
+            Combatiente lobo = null;
+            for (float t = 0f; t < 3f && !lobo; t += Time.deltaTime) { lobo = modo.Jefe ? modo.Jefe.Combatiente : null; elfo.Locomocion("Guardia", 1f); yield return null; }
+            if (lobo)
+            {
+                lobo.Atributos.Escalar(0.45f);   // para que el combate quepa en el video
+                for (float t = 0f; t < 2.5f; t += Time.deltaTime)
+                {
+                    var yo = elfo.transform.position; elfo.Encarar(lobo.transform.position); elfo.Locomocion("Guardia", 1f);
+                    Seguir(yo, lobo.transform.position, 5f, 2.2f);
+                    if (Cruza(t, 1.5f)) Toma("jefe_llega");
+                    yield return null;
+                }
+                float tj = Time.time; bool foto = false;
+                yield return Pelear(28f, () =>
+                {
+                    if (!foto && Time.time - tj > 5f) { foto = true; Toma("jefe_combate"); }
+                    return modo.Estado != ModoOleadas.Fase.Oleada;
+                }, lobo);
+                Toma("jefe_final");
+            }
+
+            Seccion("Midnight Ash");
+            float af = (ang0 + 40f) * Mathf.Deg2Rad;
+            var final = centro + new Vector3(Mathf.Sin(af), 0f, Mathf.Cos(af)) * 30f + Vector3.up * 16f;
+            yield return Plano(final, Quaternion.LookRotation(centro - final), 3.5f, 55f);
+            yield return new WaitForSeconds(1.5f); Toma("final");
+            yield return null; yield return null;
         }
 
         [UnityTest, Explicit, Category("Capturas")]

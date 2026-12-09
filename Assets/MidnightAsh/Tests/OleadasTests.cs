@@ -13,6 +13,12 @@ namespace MidnightAsh.Tests
     {
         ModoOleadas modo; Combatiente jugador; Bolsa bolsa; Arsenal arsenal;
 
+        // superar una oleada guarda el récord en PlayerPrefs: la prueba no debe tocar el del jugador
+        const string ClaveRecord = "MidnightAsh.RecordOleadas";
+        int? recordPrevio;
+        [SetUp] public void GuardarRecord() => recordPrevio = PlayerPrefs.HasKey(ClaveRecord) ? PlayerPrefs.GetInt(ClaveRecord) : null;
+        [TearDown] public void RestaurarRecord() { if (recordPrevio.HasValue) PlayerPrefs.SetInt(ClaveRecord, recordPrevio.Value); else PlayerPrefs.DeleteKey(ClaveRecord); }
+
         static void Colocar(Combatiente c, Vector3 pos, Vector3 mirarA)
         {
             var cc = c.GetComponent<CharacterController>(); bool on = cc.enabled; cc.enabled = false;

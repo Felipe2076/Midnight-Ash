@@ -58,6 +58,16 @@ Si Yorkaz cambia el mapa, basta con volver a ejecutarlo. `Escenas/Oleadas.unity`
 
 ![Oleadas en el mapa de Yorkaz](Docs/Capturas/Mapa_Oleadas.png)
 
+**Recorrido jugable** (`Docs/Capturas/Recorrido_Jugable.mp4`, 87 s, con el HUD y la tienda):
+1. vista aérea del mapa;
+2. camino al puesto y compra y mejora de la hoz y el orbe;
+3. la primera oleada con Necrófagos y Sombras;
+4. el guardián de la quinta oleada.
+
+Lo graba la prueba `CapturasEfectos.CapturarRecorrido`. Para que salga la interfaz hay que lanzarla con ventana, sin `-batchmode`: `Unity.exe -projectPath . -runTests -testPlatform PlayMode -testFilter MidnightAsh.Tests.CapturasEfectos.CapturarRecorrido`, con la variable `MA_CAPTURAS` apuntando a la carpeta de salida.
+
+![Recorrido jugable](Docs/Capturas/Recorrido_Jugable.jpg)
+
 - **Ritmo:** 30 s de preparación junto al brasero (G empieza antes) y 20 s de descanso entre oleadas.
 - **Oleadas:** las 10 primeras están en una tabla. Desde la 11 crecen solas: 2 Necrófagos y 1 Sombra más cada vez. A partir de la sexta, cada enemigo tiene un 8 % más de vida por oleada. El lobo sale de jefe cada 5 oleadas.
 - **Ceniza:** cada enemigo suelta orbes que vuelan hacia el elfo. Cada oleada superada da 20 de ceniza más 5 por su número. El Necrófago que revienta no da nada.

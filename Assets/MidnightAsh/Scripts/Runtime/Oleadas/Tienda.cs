@@ -51,13 +51,18 @@ namespace MidnightAsh
         {
             if (!Abierta || Time.frameCount <= abiertaEn) return;
             if (Entrada.Cerrar || Entrada.Interactuar) { Cerrar(); return; }
-            var n = Entrada.Navegar;
-            if (n.x != 0) columna = Mathf.Clamp(columna + n.x, 0, 1);
-            fila = Mathf.Clamp(fila - n.y, 0, Mathf.Max(0, Columna(columna == 0 ? TipoArma.Empunada : TipoArma.Magica).Count - 1));
+            Navegar(Entrada.Navegar);
             var a = Seleccionada;
             if (!a) return;
             if (Entrada.Confirmar && arsenal.Nivel(a) < a.NivelMax) Comprar(a);
             if (Entrada.EquiparArma && arsenal.Nivel(a) > 0 && arsenal.Equipar(a)) Avisar($"{a.nombre} equipada");
+        }
+
+        /// <summary>Mueve la selección: x cambia de columna (empuñadas / mágicas) e y sube (+1) o baja (−1) en la lista.</summary>
+        public void Navegar(Vector2Int n)
+        {
+            if (n.x != 0) columna = Mathf.Clamp(columna + n.x, 0, 1);
+            fila = Mathf.Clamp(fila - n.y, 0, Mathf.Max(0, Columna(columna == 0 ? TipoArma.Empunada : TipoArma.Magica).Count - 1));
         }
 
         /// <summary>Compra o mejora (lo usan los botones y las pruebas).</summary>
