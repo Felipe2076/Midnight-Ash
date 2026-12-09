@@ -1,0 +1,199 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 402d9f7f61e344546a74a69baf468d95, type: 3}
+  m_Name: Movimientos_Sombriente
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.ConjuntoMovimientos
+  movimientos:
+  - nombre: Flotar
+    clip: {fileID: -623603649343465320, guid: 8bd6b85d75c25454589879ae75d9ab92, type: 3}
+    tipo: 0
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Deslizarse
+    clip: {fileID: -623603649343465320, guid: dcbeb1e14215bb748abecfef02ebb982, type: 3}
+    tipo: 0
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: ZarpazoDoble
+    clip: {fileID: -623603649343465320, guid: 5d05807a20451c241915fd075ee2c9f9, type: 3}
+    tipo: 1
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 14
+    danioPostura: 18
+    activoDesde: 10
+    activoHasta: 13
+    activo2Desde: 17
+    activo2Hasta: 20
+    hueso: Chest
+    radio: 0.9
+    alcance: 1
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0.5}
+    desplazamientoDesde: 6
+    desplazamientoHasta: 12
+    cancelableDesde: 0
+  - nombre: Agarre
+    clip: {fileID: -623603649343465320, guid: 6ac1cf5b21ce15a4b856e916e5e04398, type: 3}
+    tipo: 1
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 28
+    danioPostura: 50
+    activoDesde: 12
+    activoHasta: 16
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Chest
+    radio: 1.1
+    alcance: 0.2
+    invulnerableDesde: 1
+    invulnerableHasta: 9
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Emerger
+    clip: {fileID: -623603649343465320, guid: 5ea406fbe571985469d0f7dc7831a0fa, type: 3}
+    tipo: 7
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 1
+    invulnerableHasta: 14
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Desvanecer
+    clip: {fileID: -623603649343465320, guid: 87d4a4d25da73444884d63cb28ad7280, type: 3}
+    tipo: 7
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 6
+    invulnerableHasta: 20
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Golpe
+    clip: {fileID: -623603649343465320, guid: 153e1d9f1f01f9c46a3a222da7a4e66e, type: 3}
+    tipo: 7
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Muerte
+    clip: {fileID: -623603649343465320, guid: cd7af8ec2d5e30f4d906d9112daf58aa, type: 3}
+    tipo: 7
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0

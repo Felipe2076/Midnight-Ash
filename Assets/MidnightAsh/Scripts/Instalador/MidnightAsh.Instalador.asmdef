@@ -1,0 +1,9 @@
+{
+    "name": "MidnightAsh.Instalador",
+    "includePlatforms": ["Editor"],
+    "versionDefines": [
+        { "name": "com.unity.ai.navigation", "expression": "2.0.0", "define": "MIDNIGHT_NAVEGACION" }
+    ],
+    "defineConstraints": ["!MIDNIGHT_NAVEGACION"],
+    "autoReferenced": false
+}

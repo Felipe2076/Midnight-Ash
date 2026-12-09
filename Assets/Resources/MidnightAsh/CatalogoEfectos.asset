@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eff2d2ac67898df4a9c041a401b418e0, type: 3}
+  m_Name: CatalogoEfectos
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.CatalogoEfectos
+  efectos:
+  - nombre: Impacto
+    prefab: {fileID: 7810648914247286688, guid: 4285421afbeda284e9fb11e7f8066c13, type: 3}
+    vida: 1.2
+  - nombre: ImpactoPodrido
+    prefab: {fileID: 97615647244735499, guid: b138db2d7f9d5754cacf6d4c60564529, type: 3}
+    vida: 1.4
+  - nombre: ImpactoSombra
+    prefab: {fileID: 90960170658922537, guid: 1a34adb5cd725484fb7faa51242d5d94, type: 3}
+    vida: 1.2
+  - nombre: PosturaRota
+    prefab: {fileID: 2059599134547836776, guid: b4accc20f615cdd4eb8a261ad075905f, type: 3}
+    vida: 1.5
+  - nombre: Parry
+    prefab: {fileID: 8544173472330791569, guid: 03d5f3cef17039c4689ca0dc15a7fc87, type: 3}
+    vida: 1.2
+  - nombre: Barrera
+    prefab: {fileID: 8429187211289609662, guid: f62f73b775f0ac942a71bb2960d9aeed, type: 3}
+    vida: 0
+  - nombre: Bloqueo
+    prefab: {fileID: 7807543557209354427, guid: b04aab55182cf0c4686e4f4f705edf3f, type: 3}
+    vida: 1
+  - nombre: EstelaConjuro
+    prefab: {fileID: 7118841679694255249, guid: 07809c440d0cb35409f56f57f5e7cf97, type: 3}
+    vida: 0
+  - nombre: EstelaLuz
+    prefab: {fileID: 8026097180878446817, guid: 7e4e04a2cc20fe249a4551b47bf3d455, type: 3}
+    vida: 0
+  - nombre: EstelaBrasa
+    prefab: {fileID: 5277917702162764966, guid: ac09bbe5fedd20a41ba559277482921e, type: 3}
+    vida: 0
+  - nombre: ImpactoConjuro
+    prefab: {fileID: 6203571913342892929, guid: c5f9dc45b5482fb42bed62ad43f5f4a7, type: 3}
+    vida: 1.5
+  - nombre: ImpactoLuz
+    prefab: {fileID: 123956771654982415, guid: fcef92aec8822114f9fdff259ea4471d, type: 3}
+    vida: 1.5
+  - nombre: ExplosionConjuro
+    prefab: {fileID: 6930311344234194457, guid: 58207e26684194e42b026e4a4a17e796, type: 3}
+    vida: 2.5
+  - nombre: Quemadura
+    prefab: {fileID: 7505475571801469694, guid: 71149c8a19ad78b48960200029920dd9, type: 3}
+    vida: 4
+  - nombre: Canalizacion
+    prefab: {fileID: 5933062655052649349, guid: d93147a57658e624196e370556368446, type: 3}
+    vida: 0
+  - nombre: Mejora
+    prefab: {fileID: 1118870625976703967, guid: 4b684de284aece342bf4a5c50a8a4a16, type: 3}
+    vida: 2.2
+  - nombre: OrbeCeniza
+    prefab: {fileID: 5220099974760101023, guid: b9aace428949ce94caac30c06e9ea9e3, type: 3}
+    vida: 0
+  - nombre: RecogerCeniza
+    prefab: {fileID: 9163775354242279255, guid: 37389b858aae5c0429209072ed22e06d, type: 3}
+    vida: 1
+  - nombre: ExplosionNecrofago
+    prefab: {fileID: 6487300851152975710, guid: dcc22b4525b9c6844a0fa52747663114, type: 3}
+    vida: 6
+  - nombre: CharcoSombra
+    prefab: {fileID: 8174431330483486406, guid: 75c0958647cc2ab4f97d0a98a9d0418a, type: 3}
+    vida: 2.5
+  - nombre: AvisoAgarre
+    prefab: {fileID: 6513851880025809829, guid: ed50a969622b411438429613f689bab4, type: 3}
+    vida: 0
+  - nombre: OjosSombra
+    prefab: {fileID: 6842617889281905544, guid: 5859d5eab20461648aac89430d483070, type: 3}
+    vida: 0
+  - nombre: DisolverSombra
+    prefab: {fileID: 7987790878297481235, guid: 1de84dcff3829b04083f30d890292855, type: 3}
+    vida: 4
+  - nombre: FuegoBrasero
+    prefab: {fileID: 2495668134098942312, guid: 4b176d11c17f686458e9171b600974e4, type: 3}
+    vida: 0

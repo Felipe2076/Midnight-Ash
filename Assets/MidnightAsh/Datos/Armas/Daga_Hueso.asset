@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7efdd769eea8f3349aeebd93439eef0d, type: 3}
+  m_Name: Daga_Hueso
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Arma
+  nombre: Daga de hueso
+  descripcion: "Un hueso afilado con cuero viejo. R\xE1pida y fiable: con ella despiertas."
+  tipo: 0
+  efecto: 0
+  modelo: {fileID: 666654353087219964, guid: 8a7cb6df2c2eb8c4380ca24798342a72, type: 3}
+  hueso: Hand.R
+  posicion: {x: 0.00016255945, y: 0.0008227494, z: -0.00026063385}
+  rotacion: {x: 294.70123, y: 188.18701, z: 343.57904}
+  color: {r: 0.86, g: 0.82, b: 0.7, a: 1}
+  niveles:
+  - coste: 0
+    multDanio: 1
+    alcanceExtra: 0.12
+    radioExtra: 0
+    multPostura: 1
+    potencia: 0
+    duracion: 0
+    multCosteEscudo: 1
+    multCuracion: 1
+  - coste: 60
+    multDanio: 1.15
+    alcanceExtra: 0.15
+    radioExtra: 0
+    multPostura: 1
+    potencia: 0
+    duracion: 0
+    multCosteEscudo: 1
+    multCuracion: 1
+  - coste: 130
+    multDanio: 1.3
+    alcanceExtra: 0.18
+    radioExtra: 0
+    multPostura: 1.1
+    potencia: 0
+    duracion: 0
+    multCosteEscudo: 1
+    multCuracion: 1

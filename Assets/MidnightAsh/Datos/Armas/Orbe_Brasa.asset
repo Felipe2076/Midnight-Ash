@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7efdd769eea8f3349aeebd93439eef0d, type: 3}
+  m_Name: Orbe_Brasa
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Arma
+  nombre: Orbe de brasa
+  descripcion: "Un coraz\xF3n de brasa que flota junto a tu mano. El Conjuro estalla
+    al impactar."
+  tipo: 1
+  efecto: 3
+  modelo: {fileID: 3242840619500958808, guid: 40c72df8e04e07c4da5c3f949b63235a, type: 3}
+  hueso: Hand.L
+  posicion: {x: 0.001400001, y: 0.001000002, z: 0.0009999996}
+  rotacion: {x: 312.38934, y: 161.46683, z: 4.7617264}
+  color: {r: 1, g: 0.45, b: 0.1, a: 1}
+  niveles:
+  - coste: 200
+    multDanio: 1.4
+    alcanceExtra: 0
+    radioExtra: 0
+    multPostura: 1
+    potencia: 1.5
+    duracion: 0
+    multCosteEscudo: 1
+    multCuracion: 1
+  - coste: 150
+    multDanio: 1.7
+    alcanceExtra: 0
+    radioExtra: 0
+    multPostura: 1
+    potencia: 2
+    duracion: 0
+    multCosteEscudo: 1
+    multCuracion: 1
+  - coste: 280
+    multDanio: 2
+    alcanceExtra: 0
+    radioExtra: 0
+    multPostura: 1
+    potencia: 2.5
+    duracion: 0
+    multCosteEscudo: 1
+    multCuracion: 1

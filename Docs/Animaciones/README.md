@@ -1,5 +1,7 @@
 # Animaciones del elfo y del hombre lobo
 
+> **Versión vigente: V5.** Las secciones de abajo describen versiones anteriores, que se conservan como historial. La V5 rehace el rig y los 17 clips de cada personaje con poses clave, pies IK, dedos, capa, cola, pelo y orejas con resortes, y comprobación de colisiones. Está documentada en `Art/Blender/V5/LEEME.md`, y su paquete para Unity está en `Assets/MidnightAsh/Personajes/PackV5/`.
+
 La escena editable está en `Art/Blender/Midnight_Ash_Animaciones.blend`. Cada personaje tiene su propio esqueleto y cuatro acciones. La línea de tiempo de Blender muestra en paralelo guardia (1–24), marcha (25–48), esquiva (49–72) y la acción de clase (73–108). El elfo lanza un conjuro y el lobo da un zarpazo.
 
 Los dos FBX incluyen su textura y sus acciones. La marcha se reproduce en el sitio para que el controlador del juego gestione el desplazamiento. Se reimportaron los FBX en Blender para verificar el esqueleto, los cuatro clips y la textura de cada personaje. El elfo tiene 29.568 triángulos y el lobo 28.796.

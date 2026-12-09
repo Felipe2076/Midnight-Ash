@@ -1,0 +1,10 @@
+{
+    "name": "MidnightAsh.Editor",
+    "rootNamespace": "MidnightAsh.EditorTools",
+    "references": ["MidnightAsh", "Unity.AI.Navigation"],
+    "includePlatforms": ["Editor"],
+    "versionDefines": [
+        { "name": "com.unity.ai.navigation", "expression": "2.0.0", "define": "MIDNIGHT_NAVEGACION" }
+    ],
+    "defineConstraints": ["MIDNIGHT_NAVEGACION"]
+}
