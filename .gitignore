@@ -22,3 +22,21 @@ __pycache__/
 *.pyc
 # Escena temporal del Test Runner de Unity
 /[Aa]ssets/InitTestScene*.unity*
+
+# Del proyecto del mapa (Yorkaz)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+.idea/
+*.suo
+*.pidb
+*.booproj
+*.unityproj
+*.apk
+*.aab
