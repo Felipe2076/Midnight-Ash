@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Hoz_Ceniza
   m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Arma
   nombre: Hoz de ceniza
-  descripcion: 'La hoja curva siega en arco: alcanza a los que se te echan encima
-    de lado.'
+  descripcion: 'La hoja curva siega en arco: alcanza a los que se te echan encima de lado.'
   tipo: 0
   efecto: 1
   modelo: {fileID: 4843223145474110616, guid: 22f195019389dad4787d0a207c6bb676, type: 3}

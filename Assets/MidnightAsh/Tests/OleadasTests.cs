@@ -23,7 +23,7 @@ namespace MidnightAsh.Tests
         {
             SceneManager.LoadScene("Oleadas");
             yield return null; yield return null;
-            modo = Object.FindFirstObjectByType<ModoOleadas>();
+            modo = Object.FindAnyObjectByType<ModoOleadas>();
             Assert.NotNull(modo, "La escena Oleadas no tiene ModoOleadas");
             jugador = modo.jugador; bolsa = jugador.GetComponent<Bolsa>(); arsenal = jugador.GetComponent<Arsenal>();
             jugador.Atributos.Escalar(100f);   // la prueba no depende de esquivar
@@ -64,7 +64,7 @@ namespace MidnightAsh.Tests
             Assert.AreEqual(ModoOleadas.Fase.Preparacion, modo.Estado, "La oleada no terminó al morir todos");
             Assert.AreEqual(2, modo.Numero);
             t = 0f;
-            while (Object.FindObjectsByType<OrbeCeniza>(FindObjectsSortMode.None).Length > 0 && t < 8f) { t += Time.deltaTime; yield return null; }
+            while (Object.FindObjectsByType<OrbeCeniza>().Length > 0 && t < 8f) { t += Time.deltaTime; yield return null; }
             Assert.Greater(bolsa.Ceniza, ceniza0 + modo.bonoOleada, "Los orbes de ceniza no llegaron a la bolsa");
         }
 

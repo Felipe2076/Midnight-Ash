@@ -11,8 +11,8 @@ namespace MidnightAsh.EditorTools
                                             "Reposo", "Deambular", "CarreraTorpe", "Flotar", "Deslizarse" };   // los enemigos
 
         bool EsPaquete => assetPath.Replace('\\', '/').Contains("/Personajes/PackV5/");
-        bool EsArmas => assetPath.Replace('\\', '/').Contains("/MidnightAsh/Armas/");
-        public override uint GetVersion() => 6;   // al cambiar el postprocesado, Unity reimporta el paquete
+        bool EsArmas => assetPath.Replace('\\', '/').Contains("/MidnightAsh/Armas/") || assetPath.Replace('\\', '/').Contains("/MidnightAsh/Mapa/");
+        public override uint GetVersion() => 7;   // al cambiar el postprocesado, Unity reimporta el paquete
 
         /// <summary>El nodo del armature (y la raíz) no se animan: su curva de escala traería la del FBX de clip y
         /// sobrescribiría la conversión de centímetros a metros del modelo base (el esqueleto crecería ×100).</summary>
@@ -25,7 +25,7 @@ namespace MidnightAsh.EditorTools
 
         void OnPreprocessModel()
         {
-            if (EsArmas)   // solo malla y jerarquía: el esqueleto sirve para leer dónde cae cada arma en la mano
+            if (EsArmas)   // armas y adornos del mapa: solo malla y jerarquía (el esqueleto sirve para leer dónde cae cada arma en la mano)
             {
                 var ma = (ModelImporter)assetImporter;
                 ma.animationType = ModelImporterAnimationType.None; ma.importAnimation = false;

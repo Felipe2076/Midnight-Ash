@@ -19,21 +19,10 @@ namespace MidnightAsh.EditorTools
 
         static Material Mat(string nombre, Color c, float metal = 0f, float liso = 0.3f, Color? emision = null, bool transparente = false)
         {
-            System.IO.Directory.CreateDirectory(CarpetaMat);
-            var path = $"{CarpetaMat}/{nombre}.mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (!m) { m = new Material(Shader.Find("Standard")); AssetDatabase.CreateAsset(m, path); }
-            m.color = c; m.SetFloat("_Metallic", metal); m.SetFloat("_Glossiness", liso);
-            if (emision is { } e) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", e); m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive; }
-            else m.DisableKeyword("_EMISSION");
-            if (transparente)
-            {
-                // modo Fade: el reflejo también se desvanece (en Transparent el cristal reflejaba la luz del brasero y se veía opaco)
-                m.SetFloat("_Mode", 2f); m.SetOverrideTag("RenderType", "Transparent");
-                m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-                m.SetInt("_ZWrite", 0); m.DisableKeyword("_ALPHAPREMULTIPLY_ON"); m.EnableKeyword("_ALPHABLEND_ON"); m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-            }
-            EditorUtility.SetDirty(m);
+            var m = MaterialesURP.Obtener($"{CarpetaMat}/{nombre}.mat", nombre);
+            MaterialesURP.Superficie(m, c, metal, liso);
+            MaterialesURP.Emision(m, emision);
+            if (transparente) MaterialesURP.Transparente(m);
             return m;
         }
 

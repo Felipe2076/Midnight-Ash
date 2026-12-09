@@ -86,15 +86,10 @@ namespace MidnightAsh.EditorTools
         // ------------------------------------------------------------- escena
         internal static Material Mat(string nombre, Color c, Color emision = default)
         {
-            System.IO.Directory.CreateDirectory($"{Datos}/Materiales");
-            var path = $"{Datos}/Materiales/{nombre}.mat";
             // se reutiliza el existente: su GUID no cambia y las otras escenas que lo usan no lo pierden
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            bool nuevo = !m;
-            if (nuevo) m = new Material(Shader.Find("Standard")) { name = nombre };
-            m.color = c;
-            if (emision != default) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", emision); }
-            if (nuevo) AssetDatabase.CreateAsset(m, path); else EditorUtility.SetDirty(m);
+            var m = MaterialesURP.Obtener($"{Datos}/Materiales/{nombre}.mat", nombre);
+            MaterialesURP.Superficie(m, c);
+            MaterialesURP.Emision(m, emision != default ? emision : null);
             return m;
         }
 
@@ -115,9 +110,12 @@ namespace MidnightAsh.EditorTools
             an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var cc = go.AddComponent<CharacterController>();
             cc.height = alto; cc.radius = radio; cc.center = new Vector3(0, alto / 2f, 0);
+            cc.minMoveDistance = 0f;   // con 1 mm (el valor por defecto) a muchos fotogramas por segundo cada paso es menor y no se mueve
+            cc.stepOffset = 0.4f;      // el mismo escalón que el agente del NavMesh (agentClimb): por donde pasa la ruta, pasa el personaje
             go.AddComponent<ReproductorAnimacion>();
             go.AddComponent<Atributos>();
             var c = go.AddComponent<Combatiente>(); c.movimientos = conjunto;
+            go.AddComponent<Inclinacion>();   // después del Combatiente: lo exige (RequireComponent) y si no, Unity crearía otro vacío
             return c;
         }
 
@@ -154,13 +152,9 @@ namespace MidnightAsh.EditorTools
             var tex = texturas.FirstOrDefault(t => t != emisionTex && t.name.Contains("Color")) ?? texturas.FirstOrDefault(t => t != emisionTex);
             if (tex == null) { Debug.LogError($"Midnight Ash: no hay textura para {personaje}"); return; }
             var mat = Mat($"Personaje_{personaje}", Color.white);
-            mat.mainTexture = tex; mat.SetFloat("_Glossiness", 0.15f);
-            if (emisionTex)   // pústulas, ojos y grietas: el juego sube su brillo por código (_EmissionColor)
-            {
-                mat.EnableKeyword("_EMISSION"); mat.SetTexture("_EmissionMap", emisionTex); mat.SetColor("_EmissionColor", Color.white);
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
-                EditorUtility.SetDirty(mat);
-            }
+            MaterialesURP.Superficie(mat, Color.white, 0f, 0.15f, tex);
+            if (emisionTex) MaterialesURP.Emision(mat, Color.white, emisionTex);   // pústulas, ojos y grietas: el juego sube su brillo por código (_EmissionColor)
+            EditorUtility.SetDirty(mat);
             foreach (var m in AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Material>())
                 mi.AddRemap(new AssetImporter.SourceAssetIdentifier(m), mat);
             mi.SaveAndReimport();
@@ -194,8 +188,15 @@ namespace MidnightAsh.EditorTools
                 muro.transform.rotation = Quaternion.Euler(0, -i * 72f - 20f + 90f, 0);
             }
 
+            return CrearBrasero(new Vector3(0, 0, -3.5f));
+        }
+
+        /// <summary>El brasero de vigilia: pie de piedra, brasas encendidas y su llama (luz con sombras).</summary>
+        internal static Brasero CrearBrasero(Vector3 pos)
+        {
+            var piedra = Mat("Piedra", new Color(0.33f, 0.31f, 0.3f));
             var bras = new GameObject("Brasero");
-            bras.transform.position = new Vector3(0, 0, -3.5f);
+            bras.transform.position = pos;
             Pieza(PrimitiveType.Cylinder, "Pie", bras.transform.position + Vector3.up * 0.45f, new Vector3(0.5f, 0.45f, 0.5f), piedra, bras.transform);
             var brasas = Pieza(PrimitiveType.Cylinder, "Brasas", bras.transform.position + Vector3.up * 0.95f, new Vector3(0.9f, 0.08f, 0.9f), Mat("Brasas", new Color(0.3f, 0.12f, 0.05f), new Color(1f, 0.4f, 0.1f)), bras.transform);
             var luz = new GameObject("Llama").AddComponent<Light>();

@@ -183,13 +183,13 @@ namespace MidnightAsh.EditorTools
         }
 
         internal static ParticleSystem ColorVida(this ParticleSystem ps, Gradient g) { var c = ps.colorOverLifetime; c.enabled = true; c.color = new MG(g); return ps; }
-        static ParticleSystem Tam(this ParticleSystem ps, params (float t, float v)[] k)
+        internal static ParticleSystem Tam(this ParticleSystem ps, params (float t, float v)[] k)
         {
             var s = ps.sizeOverLifetime; s.enabled = true;
             var curva = new AnimationCurve(); foreach (var (t, v) in k) curva.AddKey(t, v);
             s.size = new MM(1f, curva); return ps;
         }
-        static ParticleSystem Ruido(this ParticleSystem ps, float fuerza, float frecuencia = 0.8f) { var n = ps.noise; n.enabled = true; n.strength = fuerza; n.frequency = frecuencia; n.scrollSpeed = 0.4f; return ps; }
+        internal static ParticleSystem Ruido(this ParticleSystem ps, float fuerza, float frecuencia = 0.8f) { var n = ps.noise; n.enabled = true; n.strength = fuerza; n.frequency = frecuencia; n.scrollSpeed = 0.4f; return ps; }
         static ParticleSystem Freno(this ParticleSystem ps, float arrastre) { var l = ps.limitVelocityOverLifetime; l.enabled = true; l.drag = arrastre; l.multiplyDragByParticleSize = false; return ps; }
         /// <summary>Sale de la superficie del personaje (EscudoCuerpo le asigna su malla al aparecer).</summary>
         static ParticleSystem DePiel(this ParticleSystem ps, float separacion = 0.02f)
@@ -197,7 +197,7 @@ namespace MidnightAsh.EditorTools
             var s = ps.shape; s.enabled = true; s.shapeType = ParticleSystemShapeType.SkinnedMeshRenderer; s.meshShapeType = ParticleSystemMeshShapeType.Triangle;
             s.useMeshColors = false; s.normalOffset = separacion; return ps;
         }
-        static ParticleSystem Vel(this ParticleSystem ps, Vector3 v, float orbitaY = 0f, bool local = true)
+        internal static ParticleSystem Vel(this ParticleSystem ps, Vector3 v, float orbitaY = 0f, bool local = true)
         {
             var o = ps.velocityOverLifetime; o.enabled = true; o.space = local ? ParticleSystemSimulationSpace.Local : ParticleSystemSimulationSpace.World;
             o.x = new MM(v.x); o.y = new MM(v.y); o.z = new MM(v.z);
@@ -205,7 +205,7 @@ namespace MidnightAsh.EditorTools
             return ps;
         }
         static ParticleSystem Giro(this ParticleSystem ps, float a, float b) { var r = ps.rotationOverLifetime; r.enabled = true; r.z = new MM(a * Mathf.Deg2Rad, b * Mathf.Deg2Rad); return ps; }
-        static ParticleSystem Estirar(this ParticleSystem ps, float porVelocidad, float largo = 1f)
+        internal static ParticleSystem Estirar(this ParticleSystem ps, float porVelocidad, float largo = 1f)
         {
             var r = ps.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = porVelocidad; r.lengthScale = largo; return ps;
         }

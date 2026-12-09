@@ -4,12 +4,16 @@ using UnityEngine;
 
 namespace MidnightAsh
 {
-    /// <summary>Tienda del brasero: entre oleadas se compran, equipan y mejoran armas con ceniza.</summary>
+    /// <summary>La tienda (en el puesto del herrero o en el brasero): entre oleadas se compran, equipan y mejoran armas con ceniza.
+    /// Con ratón, o con teclado y mando: flechas o cruceta para elegir, Intro o A para comprar o mejorar, F o X para equipar.</summary>
     public class Tienda : MonoBehaviour
     {
         public Arsenal arsenal;
         public ControlJugador control;
         public List<Arma> catalogo = new();
+        public string titulo = "Tienda del brasero";
+        [Tooltip("Plano de cámara mientras la tienda está abierta (el mostrador del puesto).")] public Transform enfoque;
+        int fila, columna;
         public bool Abierta { get; private set; }
         public string Mensaje { get; private set; } = "";
         int abiertaEn; Vector2 scroll; float mensajeHasta;
@@ -21,6 +25,7 @@ namespace MidnightAsh
             if (Abierta || !arsenal) return;
             Abierta = true; abiertaEn = Time.frameCount;
             if (control) control.Habilitado = false;
+            Camara(enfoque);
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
 
@@ -29,12 +34,30 @@ namespace MidnightAsh
             if (!Abierta) return;
             Abierta = false;
             if (control) control.Habilitado = true;
+            Camara(null);
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         }
 
+        void Camara(Transform plano)
+        {
+            var cam = control && control.camara ? control.camara.GetComponent<CamaraTercera>() : null;
+            if (cam) cam.enfoque = plano;
+        }
+
+        List<Arma> Columna(TipoArma tipo) { var l = new List<Arma>(); foreach (var a in catalogo) if (a && a.tipo == tipo) l.Add(a); return l; }
+        public Arma Seleccionada { get { var c = Columna(columna == 0 ? TipoArma.Empunada : TipoArma.Magica); return c.Count == 0 ? null : c[Mathf.Clamp(fila, 0, c.Count - 1)]; } }
+
         void Update()
         {
-            if (Abierta && Time.frameCount > abiertaEn && (Entrada.Cerrar || Entrada.Interactuar)) Cerrar();
+            if (!Abierta || Time.frameCount <= abiertaEn) return;
+            if (Entrada.Cerrar || Entrada.Interactuar) { Cerrar(); return; }
+            var n = Entrada.Navegar;
+            if (n.x != 0) columna = Mathf.Clamp(columna + n.x, 0, 1);
+            fila = Mathf.Clamp(fila - n.y, 0, Mathf.Max(0, Columna(columna == 0 ? TipoArma.Empunada : TipoArma.Magica).Count - 1));
+            var a = Seleccionada;
+            if (!a) return;
+            if (Entrada.Confirmar && arsenal.Nivel(a) < a.NivelMax) Comprar(a);
+            if (Entrada.EquiparArma && arsenal.Nivel(a) > 0 && arsenal.Equipar(a)) Avisar($"{a.nombre} equipada");
         }
 
         /// <summary>Compra o mejora (lo usan los botones y las pruebas).</summary>
@@ -77,8 +100,8 @@ namespace MidnightAsh
             float w = Mathf.Min(980f, Screen.width - 40f), h = Mathf.Min(620f, Screen.height - 40f);
             var r = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
             HUD.Panel(r);
-            var titulo = HUD.Estilo(28, TextAnchor.MiddleLeft, FontStyle.Bold);
-            HUD.Texto(new Rect(r.x + 24, r.y + 14, w - 48, 40), "Tienda del brasero", titulo, HUD.Ceniza);
+            var estiloTitulo = HUD.Estilo(28, TextAnchor.MiddleLeft, FontStyle.Bold);
+            HUD.Texto(new Rect(r.x + 24, r.y + 14, w - 48, 40), titulo, estiloTitulo, HUD.Ceniza);
             HUD.Texto(new Rect(r.x + 24, r.y + 14, w - 48, 40), $"{(Bolsa ? Bolsa.Ceniza : 0)} ceniza", HUD.Estilo(22, TextAnchor.MiddleRight, FontStyle.Bold), HUD.Ceniza);
 
             float colW = (w - 72f) / 2f, y0 = r.y + 70f;
@@ -86,7 +109,7 @@ namespace MidnightAsh
             Columna(new Rect(r.x + 48 + colW, y0, colW, h - 130f), "Mágicas", TipoArma.Magica);
 
             var pie = HUD.Estilo(15);
-            string m = Time.unscaledTime < mensajeHasta ? Mensaje : "E o Esc para cerrar";
+            string m = Time.unscaledTime < mensajeHasta ? Mensaje : "Flechas o cruceta: elegir · Intro o A: comprar o mejorar · F o X: equipar · E o Esc: cerrar";
             HUD.Texto(new Rect(r.x, r.yMax - 48, w, 30), m, pie, Color.white);
         }
 
@@ -97,7 +120,9 @@ namespace MidnightAsh
             foreach (var a in catalogo)
             {
                 if (!a || a.tipo != tipo) continue;
-                Tarjeta(new Rect(r.x, y, r.width, 112f), a);
+                var rt = new Rect(r.x, y, r.width, 112f);
+                if (a == Seleccionada) { GUI.color = HUD.Ceniza; GUI.DrawTexture(new Rect(rt.x - 3, rt.y - 3, rt.width + 6, rt.height + 6), Texture2D.whiteTexture); GUI.color = Color.white; }
+                Tarjeta(rt, a);
                 y += 120f;
             }
         }

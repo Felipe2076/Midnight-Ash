@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Orbe_Brasa
   m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Arma
   nombre: Orbe de brasa
-  descripcion: "Un coraz\xF3n de brasa que flota junto a tu mano. El Conjuro estalla
-    al impactar."
+  descripcion: "Un coraz\xF3n de brasa que flota junto a tu mano. El Conjuro estalla al impactar."
   tipo: 1
   efecto: 3
   modelo: {fileID: 3242840619500958808, guid: 40c72df8e04e07c4da5c3f949b63235a, type: 3}

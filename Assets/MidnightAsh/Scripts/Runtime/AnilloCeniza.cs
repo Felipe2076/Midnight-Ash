@@ -44,7 +44,7 @@ namespace MidnightAsh
             Dibujar(r);
             if (!golpeado)
             {
-                foreach (var c in FindObjectsByType<Combatiente>(FindObjectsSortMode.None))
+                foreach (var c in FindObjectsByType<Combatiente>())
                 {
                     if (c == autor || autor.Aliado(c)) continue;
                     var d = c.transform.position - transform.position; d.y = 0f;

@@ -196,12 +196,16 @@ def build(rig: Rig, clip: Clip):
         items = sorted(dedup.values(), key=lambda k: k[0])
         if clip.loop:  # copias desplazadas ±C: curva periódica exacta dentro de [1, C+1] sin modificador Cycles
             items = [(f + k * C, v, i) for k in (-1, 0, 1) for f, v, i in items]
+        f_ultimo = items[-1][0]
         for f, val, interp in items:
             for bone, tr in rig.channel(ch, val).items():
                 loc, q = tr[0], tr[1]
                 fb = f
                 if ch.startswith('mano'):  # cascada de dedos
-                    fb = f + DEDO_RETRASO.get(bone[:-3], 0) + FALANGE_RETRASO.get(bone[-3], 0)
+                    retraso = DEDO_RETRASO.get(bone[:-3], 0) + FALANGE_RETRASO.get(bone[-3], 0)
+                    if not clip.loop:   # al final del clip el retraso se acorta para todas las claves del dedo: si se recortara solo
+                        retraso = min(retraso, max(0.0, C + 1 - f_ultimo))   # la última, dos claves quedarían juntas y el dedo saltaría
+                    fb = f + retraso
                     if not clip.loop: fb = min(max(fb, 1), C + 1)
                 pbn = rig.pb[bone]
                 pq = prev_q.get(bone)

@@ -159,28 +159,38 @@ namespace MidnightAsh.EditorTools
         }
 
         // ------------------------------------------------------------- escena
-        static void Punto(string nombre, Vector3 pos, TipoAparicion tipo, Transform padre)
+        internal static void Punto(string nombre, Vector3 pos, TipoAparicion tipo, Transform padre, Vector3 mirarA = default)
         {
             var p = new GameObject(nombre).AddComponent<PuntoAparicion>();
             p.transform.SetParent(padre); p.transform.position = pos; p.tipo = tipo;
-            p.transform.rotation = Quaternion.LookRotation(new Vector3(-pos.x, 0, -pos.z) + Vector3.forward * 1e-3f);
+            var d = mirarA - pos; d.y = 0f;
+            p.transform.rotation = Quaternion.LookRotation(d + Vector3.forward * 1e-3f);
         }
 
-        static void Hornear(Transform escenario)
+        static void Hornear(Transform escenario) => Hornear(escenario.gameObject.AddComponent<NavMeshSurface>(), Escena);
+
+        /// <summary>Hornea el NavMesh con las colisiones de la escena y lo guarda junto a ella.</summary>
+        internal static void Hornear(NavMeshSurface nav, string escena)
         {
-            var nav = escenario.gameObject.AddComponent<NavMeshSurface>();
             nav.collectObjects = CollectObjects.All;
             nav.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
             nav.BuildNavMesh();
-            var carpeta = System.IO.Path.ChangeExtension(Escena, null);
+            var carpeta = System.IO.Path.ChangeExtension(escena, null);
             System.IO.Directory.CreateDirectory(carpeta);
             var path = $"{carpeta}/NavMesh.asset";
             AssetDatabase.DeleteAsset(path);
             AssetDatabase.CreateAsset(nav.navMeshData, path);
         }
 
-        [MenuItem("Midnight Ash/Crear modo de oleadas")]
-        public static void Construir()
+        /// <summary>Lo que necesita cualquier escenario de oleadas: movimientos, armas, efectos y prefabs de enemigos y jefe.</summary>
+        internal sealed class Partida
+        {
+            public ConjuntoMovimientos elfo; public List<Arma> armas; public Proyectil conjuro;
+            public Enemigo necrofago, sombra, jefe;
+        }
+
+        /// <summary>Prepara los recursos y crea los prefabs (deja abierta una escena vacía).</summary>
+        internal static Partida Preparar()
         {
             AssetDatabase.Refresh();
             foreach (var p in new[] { "Elfo", "Lobo", "Necrofago", "Sombriente" }) PrepararTexturas(p);
@@ -192,16 +202,61 @@ namespace MidnightAsh.EditorTools
             ConstructorEfectos.Construir();
             ConstructorArmas.Construir();   // modelo, hueso y colocación de cada arma (usa el material de brasas de los efectos)
             var conjuro = ProyectilConjuro();
-
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var pNecro = CrearNecrofago(necro);
-            var pSombra = CrearSombra(sombra);
-            var pJefe = CrearJefe(lobo);
+            return new Partida { elfo = elfo, armas = armas, conjuro = conjuro, necrofago = CrearNecrofago(necro), sombra = CrearSombra(sombra), jefe = CrearJefe(lobo) };
+        }
 
-            var brasero = CrearEscenario();
+        /// <summary>El brasero de la tienda: luz que debilita a las Sombras y fuego de partículas.</summary>
+        internal static void EncenderBrasero(Brasero brasero)
+        {
             brasero.radioLuz = 7f;
             var fuego = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/MidnightAsh/Efectos/Prefabs/FuegoBrasero.prefab"), brasero.transform);
             fuego.transform.position = brasero.transform.position + Vector3.up * 1.0f;
+        }
+
+        /// <summary>El jugador (elfo con su arsenal), la cámara, la tienda y el modo de oleadas. Con una cámara ya puesta en la
+        /// escena (la del mapa, con su postprocesado) la reutiliza en vez de crear otra.</summary>
+        internal static ModoOleadas MontarJuego(Partida p, Brasero brasero, Vector3 inicio, float yaw, Camera camara = null)
+        {
+            var jugador = Personaje("Elfo", inicio, yaw, p.elfo, 1.75f, 0.32f);
+            var control = jugador.gameObject.AddComponent<ControlJugador>();
+            ConEfectos(jugador, "Impacto");
+            jugador.proyectilPrefab = p.conjuro;
+            jugador.gameObject.AddComponent<Bolsa>();
+            var arsenal = jugador.gameObject.AddComponent<Arsenal>(); arsenal.empunadaInicial = p.armas[0];
+            if (camara)
+            {
+                if (!camara.GetComponent<AudioListener>()) camara.gameObject.AddComponent<AudioListener>();
+                var rig = camara.gameObject.AddComponent<CamaraTercera>(); rig.jugador = jugador;
+                control.camara = camara.transform; camara.tag = "MainCamera";
+            }
+            else CrearCamara(jugador, control);
+            var tienda = new GameObject("Tienda del brasero").AddComponent<Tienda>();
+            tienda.arsenal = arsenal; tienda.control = control; tienda.catalogo = p.armas;
+            var modo = new GameObject("Modo oleadas").AddComponent<ModoOleadas>();
+            modo.jugador = jugador; modo.control = control; modo.brasero = brasero; modo.tienda = tienda;
+            modo.prefabNecrofago = p.necrofago; modo.prefabSombra = p.sombra; modo.prefabJefe = p.jefe;
+            return modo;
+        }
+
+        /// <summary>Guarda la escena y la pone primera (o en 'indice') en Build Settings.</summary>
+        internal static void Guardar(string escena, int indice = 0)
+        {
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(escena));
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), escena);
+            var escenas = EditorBuildSettings.scenes.Where(s => s.path != escena).ToList();
+            escenas.Insert(System.Math.Min(indice, escenas.Count), new EditorBuildSettingsScene(escena, true));
+            EditorBuildSettings.scenes = escenas.ToArray();
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Midnight Ash/Crear modo de oleadas")]
+        public static void Construir() => Construir(Preparar());
+
+        internal static void Construir(Partida p)
+        {
+            var brasero = CrearEscenario();
+            EncenderBrasero(brasero);
             var escenario = GameObject.Find("Capilla en ruinas").transform;
             var apariciones = new GameObject("Puntos de aparición").transform;
             for (int i = 0; i < 8; i++)
@@ -209,32 +264,13 @@ namespace MidnightAsh.EditorTools
                 float a = (i * 45f + 22.5f) * Mathf.Deg2Rad;   // entre columnas
                 Punto($"Aparición {i + 1}", new Vector3(Mathf.Cos(a) * 9.8f, 0, Mathf.Sin(a) * 9.8f), TipoAparicion.Cualquiera, apariciones);
             }
-            foreach (var (n, p) in new[] { ("Charco 1", new Vector3(-6f, 0, 7f)), ("Charco 2", new Vector3(6f, 0, 7f)), ("Charco 3", new Vector3(0, 0, 9.5f)),
+            foreach (var (n, pos) in new[] { ("Charco 1", new Vector3(-6f, 0, 7f)), ("Charco 2", new Vector3(6f, 0, 7f)), ("Charco 3", new Vector3(0, 0, 9.5f)),
                                            ("Charco 4", new Vector3(-9f, 0, 2f)), ("Charco 5", new Vector3(9f, 0, 2f)) })
-                Punto(n, p, TipoAparicion.Charco, apariciones);
+                Punto(n, pos, TipoAparicion.Charco, apariciones);
             Punto("Jefe", new Vector3(0, 0, 8f), TipoAparicion.Jefe, apariciones);
             Hornear(escenario);
-
-            var jugador = Personaje("Elfo", new Vector3(0, 0, -6f), 0f, elfo, 1.75f, 0.32f);
-            var control = jugador.gameObject.AddComponent<ControlJugador>();
-            ConEfectos(jugador, "Impacto");
-            jugador.proyectilPrefab = conjuro;
-            jugador.gameObject.AddComponent<Bolsa>();
-            var arsenal = jugador.gameObject.AddComponent<Arsenal>(); arsenal.empunadaInicial = armas[0];
-            CrearCamara(jugador, control);
-
-            var tienda = new GameObject("Tienda del brasero").AddComponent<Tienda>();
-            tienda.arsenal = arsenal; tienda.control = control; tienda.catalogo = armas;
-            var modo = new GameObject("Modo oleadas").AddComponent<ModoOleadas>();
-            modo.jugador = jugador; modo.control = control; modo.brasero = brasero; modo.tienda = tienda;
-            modo.prefabNecrofago = pNecro; modo.prefabSombra = pSombra; modo.prefabJefe = pJefe;
-
-            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Escena));
-            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), Escena);
-            var escenas = EditorBuildSettings.scenes.Where(s => s.path != Escena).ToList();
-            escenas.Insert(0, new EditorBuildSettingsScene(Escena, true));
-            EditorBuildSettings.scenes = escenas.ToArray();
-            AssetDatabase.SaveAssets();
+            MontarJuego(p, brasero, new Vector3(0, 0, -6f), 0f);
+            Guardar(Escena);
             Debug.Log("Midnight Ash: modo de oleadas creado en " + Escena);
         }
     }

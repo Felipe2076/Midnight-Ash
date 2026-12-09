@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using System.IO;
 using NUnit.Framework;
 using UnityEngine;
@@ -34,14 +35,14 @@ namespace MidnightAsh.Tests
         const int FPS = 30;
         ModoOleadas modo; Combatiente elfo; Camera cam; string carpeta; int n; Grabadora grab;
 
-        IEnumerator Cargar()
+        IEnumerator Cargar(string escena = "Oleadas")
         {
             carpeta = System.Environment.GetEnvironmentVariable("MA_CAPTURAS");
             if (string.IsNullOrEmpty(carpeta)) carpeta = Path.Combine(Application.temporaryCachePath, "capturas");
             Directory.CreateDirectory(carpeta);
-            SceneManager.LoadScene("Oleadas");
+            SceneManager.LoadScene(escena);
             yield return null; yield return null;
-            modo = Object.FindFirstObjectByType<ModoOleadas>();
+            modo = Object.FindAnyObjectByType<ModoOleadas>();
             elfo = modo.jugador; elfo.Atributos.Escalar(100f);
             modo.control.Habilitado = false;
             Object.Destroy(modo.control.camara.GetComponent<CamaraTercera>());
@@ -190,6 +191,96 @@ namespace MidnightAsh.Tests
             Mirar(e0 + new Vector3(2.6f, 2f, -2.6f), e0 + Vector3.up * 0.8f);
             yield return new WaitForSeconds(0.9f); yield return Foto("canalizacion");
             yield return new WaitForSeconds(1.6f);
+        }
+
+        [UnityTest, Explicit, Category("Capturas")]
+        public IEnumerator CapturarMapa()
+        {
+            yield return Cargar("Oleadas_Mapa");
+            var e0 = elfo.transform.position; var fw = elfo.transform.forward; var de = elfo.transform.right;
+            var br = modo.brasero.transform.position;
+            elfo.GetComponent<Bolsa>().Ganar(5000);
+            foreach (var n in new[] { "Espada del brasero", "Orbe de brasa" }) modo.tienda.Comprar(modo.tienda.catalogo.Find(x => x.nombre == n));
+
+            Seccion("El mapa de Yorkaz: vista general");
+            var puntos = Object.FindObjectsByType<PuntoAparicion>();
+            var centro = puntos.Aggregate(br, (a, p) => a + p.transform.position) / (puntos.Length + 1);
+            Mirar(centro + new Vector3(-14f, 17f, -16f), centro, 60f);
+            yield return new WaitForSeconds(1f); yield return Foto("mapa_general");
+            Mirar(centro + new Vector3(16f, 14f, 9f), centro, 60f);
+            yield return Foto("mapa_general2");
+
+            Seccion("El brasero delante del altar y el elfo");
+            Mirar(e0 - fw * 5.5f + Vector3.up * 3.6f, br + Vector3.up * 0.6f, 50f);   // desde la entrada, por encima de las columnas
+            yield return new WaitForSeconds(0.8f); yield return Foto("brasero_altar");
+            Mirar(e0 - fw * 2.4f - de * 1.2f + Vector3.up * 1.9f, br + Vector3.up * 0.9f, 45f);
+            yield return Foto("elfo_brasero");
+
+            Seccion("El puesto del herrero");
+            var frente = modo.puestoTienda; var puesto = frente ? frente.parent : null;
+            if (puesto)
+            {
+                var haciaPuesto = puesto.position - frente.position; haciaPuesto.y = 0f; haciaPuesto.Normalize();
+                var ladoP = Vector3.Cross(Vector3.up, haciaPuesto);
+                Mirar(frente.position - haciaPuesto * 3.5f + ladoP * 2.2f + Vector3.up * 2.4f, puesto.position + Vector3.up * 1.2f, 50f);
+                yield return new WaitForSeconds(0.8f); yield return Foto("puesto_herrero");
+                Colocar(elfo, frente.position, puesto.position);
+                var plano = modo.tienda.enfoque;
+                if (plano) { cam.transform.SetPositionAndRotation(plano.position, plano.rotation); cam.fieldOfView = 50f; }
+                yield return new WaitForSeconds(0.6f); yield return Foto("puesto_comprando");
+                Colocar(elfo, e0, br);
+            }
+
+            Seccion("Movimiento: arranca, se inclina en la curva y frena con inercia");
+            Colocar(elfo, e0, e0 + fw);
+            for (int f = 0; f < 150; f++)   // 5 s: andar, correr en curva y frenar
+            {
+                float t = f / 30f;
+                var dir = Quaternion.Euler(0f, t < 1.2f ? 0f : (t - 1.2f) * 75f, 0f) * fw;
+                if (t < 4f)
+                {
+                    bool corre = t > 1f;
+                    elfo.Encarar(elfo.transform.position + dir);
+                    elfo.Locomocion(corre ? "Carrera" : "Avance", 1f);
+                    elfo.Mover(dir * (corre ? 3.2f : 0.95f));
+                }
+                else elfo.Locomocion("Guardia", 1f);
+                var pe = elfo.transform.position;
+                cam.transform.position = Vector3.Lerp(cam.transform.position, pe - elfo.transform.forward * 4.2f + elfo.transform.right * 1.6f + Vector3.up * 2.1f, f == 0 ? 1f : 0.12f);
+                cam.transform.LookAt(pe + Vector3.up * 1.1f); cam.fieldOfView = 50f;
+                yield return null;
+                if (f == 75) yield return Foto("curva");
+            }
+            yield return Foto("frenada");
+            Colocar(elfo, e0, br);
+
+            Seccion("Cementerios, ánimas y braseros del camino");
+            var animas = Object.FindObjectsByType<ParticleSystem>().Where(x => x.name == "Ánimas").Select(x => x.transform.position).ToList();
+            if (animas.Count > 0)
+            {
+                var g = animas[0]; var haciaG = g - br; haciaG.y = 0f; haciaG.Normalize();
+                Mirar(g - haciaG * 6f + Vector3.up * 3f, g, 55f);
+                yield return new WaitForSeconds(1.5f); yield return Foto("cementerio");
+            }
+            var jefe = Object.FindObjectsByType<PuntoAparicion>().FirstOrDefault(x => x.tipo == TipoAparicion.Jefe);
+            if (jefe) { Mirar(jefe.transform.position + Vector3.up * 2.4f - (e0 - jefe.transform.position).normalized * 2f, e0 + Vector3.up * 1f, 55f); yield return Foto("camino_braseros"); }
+
+            Seccion("Primera oleada: entran por las ruinas");
+            modo.intervalo = 0.3f; modo.EmpezarOleada();
+            yield return new WaitForSeconds(2.5f);
+            Mirar(e0 + Vector3.up * 9f - fw * 9f, e0 + fw * 6f, 60f);
+            yield return Foto("oleada_entra");
+            yield return new WaitForSeconds(6f);
+            var cerca = Enemigo.Vivos.OrderBy(x => Vector3.Distance(x.transform.position, e0)).FirstOrDefault();
+            if (cerca)
+            {
+                Mirar(e0 - fw * 4f + de * 2.5f + Vector3.up * 2.6f, Vector3.Lerp(e0, cerca.transform.position, 0.5f) + Vector3.up, 55f);
+                yield return Foto("oleada_cerca");
+                elfo.Objetivo = cerca.Combatiente;
+                for (int i = 0; i < 3; i++) { elfo.Ejecutar("Ataque"); yield return new WaitForSeconds(0.9f); }
+                yield return Foto("combate");
+            }
+            yield return new WaitForSeconds(1.5f);
         }
 
         [UnityTest, Explicit, Category("Capturas")]

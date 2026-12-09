@@ -7,7 +7,8 @@ namespace MidnightAsh
     {
         public Combatiente jugador;
         public float distancia = 4.5f, altura = 1.55f, sensibilidad = 2.5f, suavizado = 8f;
-        float yaw, pitch = 14f;
+        [Tooltip("Plano fijo al que la cámara se acerca con suavidad (el mostrador del puesto mientras compras).")] public Transform enfoque;
+        float yaw, pitch = 14f, mezclaEnfoque; Vector3 enfoquePos; Quaternion enfoqueRot;
 
         void Start() { if (jugador) yaw = jugador.transform.eulerAngles.y; }
 
@@ -31,8 +32,11 @@ namespace MidnightAsh
             var pos = foco - rot * Vector3.forward * distancia;
             if (Physics.Raycast(foco, pos - foco, out var hit, distancia, ~0, QueryTriggerInteraction.Ignore) && !hit.collider.GetComponentInParent<Combatiente>())
                 pos = hit.point + hit.normal * 0.2f;
-            transform.position = pos;
-            transform.rotation = objetivo ? Quaternion.LookRotation(Vector3.Lerp(foco, objetivo.Hueso("Chest").position, 0.35f) - pos) : rot;
+            var giro = objetivo ? Quaternion.LookRotation(Vector3.Lerp(foco, objetivo.Hueso("Chest").position, 0.35f) - pos) : rot;
+            if (enfoque) { enfoquePos = enfoque.position; enfoqueRot = enfoque.rotation; }
+            mezclaEnfoque = Mathf.MoveTowards(mezclaEnfoque, enfoque ? 1f : 0f, Time.unscaledDeltaTime * 1.6f);
+            float k = Mathf.SmoothStep(0f, 1f, mezclaEnfoque);
+            transform.SetPositionAndRotation(Vector3.Lerp(pos, enfoquePos, k), Quaternion.Slerp(giro, enfoqueRot, k));
         }
     }
 }

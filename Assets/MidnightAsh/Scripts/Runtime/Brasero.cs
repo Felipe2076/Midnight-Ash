@@ -21,7 +21,8 @@ namespace MidnightAsh
             float parpadeo = 0.85f + 0.15f * Mathf.PerlinNoise(Time.time * 7f, 0.3f);
             float i = Encendido ? intensidadMax * (0.25f + 0.75f * nivel) * parpadeo : 0.15f;
             if (llama) llama.intensity = i;
-            if (brasas) brasas.material.SetColor("_EmissionColor", new Color(1f, 0.4f, 0.1f) * (Encendido ? 2.5f * nivel * parpadeo : 0.1f));
+            // en URP (color lineal y bloom) un brillo de 2,5 quemaba las brasas en amarillo: 0,9 las deja anaranjadas
+            if (brasas) brasas.material.SetColor("_EmissionColor", new Color(1f, 0.3f, 0.05f) * (Encendido ? 0.9f * nivel * parpadeo : 0.06f));
         }
     }
 }

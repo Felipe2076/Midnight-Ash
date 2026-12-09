@@ -32,6 +32,9 @@ namespace MidnightAsh
         [Tooltip("Vida extra por oleada a partir de la sexta (0,08 = +8 %).")] public float escaladoVida = 0.08f;
         [Header("Ceniza")] public int bonoOleada = 20, bonoPorNumero = 5;
         public float distanciaTienda = 3f;
+        [Tooltip("Frente del puesto del herrero: ahí se compra. Sin puesto, la tienda está en el brasero.")] public Transform puestoTienda;
+        [Tooltip("Los Necrófagos de las oleadas ven al jugador desde esta distancia: la horda sabe dónde está y en un mapa grande no se queda vagando.")]
+        public float visionHorda = 40f;
 
         public Fase Estado { get; private set; }
         public int Numero { get; private set; } = 1;
@@ -48,7 +51,7 @@ namespace MidnightAsh
         void Start()
         {
             bolsa = jugador.GetComponent<Bolsa>();
-            puntos = FindObjectsByType<PuntoAparicion>(FindObjectsSortMode.None).ToList();
+            puntos = FindObjectsByType<PuntoAparicion>().ToList();
             if (puntos.Count == 0) CrearAnillo();
             if (brasero) brasero.Encender();
             Record = PlayerPrefs.GetInt("MidnightAsh.RecordOleadas", 0);
@@ -68,7 +71,8 @@ namespace MidnightAsh
             }
         }
 
-        public bool CercaDelBrasero => brasero && Vector3.Distance(jugador.transform.position, brasero.transform.position) < distanciaTienda;
+        Transform PuntoTienda => puestoTienda ? puestoTienda : brasero ? brasero.transform : null;
+        public bool CercaDeLaTienda => PuntoTienda && Vector3.Distance(jugador.transform.position, PuntoTienda.position) < distanciaTienda;
 
         void Update()
         {
@@ -79,7 +83,7 @@ namespace MidnightAsh
                 case Fase.Preparacion:
                     if (tienda && tienda.Abierta) break;   // el tiempo no corre mientras compras
                     Restante -= Time.deltaTime;
-                    if (CercaDelBrasero && Entrada.Interactuar && tienda) tienda.Abrir();
+                    if (CercaDeLaTienda && Entrada.Interactuar && tienda) tienda.Abrir();
                     else if (Entrada.Listo || Restante <= 0f) EmpezarOleada();
                     break;
                 case Fase.Oleada:
@@ -160,7 +164,7 @@ namespace MidnightAsh
             e.BolsaJugador = bolsa;
             e.Combatiente.bando = 1;
             if (Numero > 5) e.Combatiente.Atributos.Escalar(1f + escaladoVida * (Numero - 5));
-            var n = e.GetComponent<IANecrofago>(); if (n) n.jugador = jugador;
+            var n = e.GetComponent<IANecrofago>(); if (n) { n.jugador = jugador; n.distanciaVision = Mathf.Max(n.distanciaVision, visionHorda); }
             var s = e.GetComponent<IASombra>(); if (s) { s.jugador = jugador; s.brasero = brasero; }
             var g = e.GetComponent<IAGuardian>(); if (g) { g.jugador = jugador; g.partida = null; g.Despierto = true; Jefe = e; }
             return e;
@@ -192,7 +196,9 @@ namespace MidnightAsh
             };
             HUD.Texto(new Rect(Screen.width / 2f - 250, 14, 500, 30), arriba, centro, Color.white);
             if (Estado == Fase.Preparacion && !(tienda && tienda.Abierta))
-                HUD.Texto(new Rect(Screen.width / 2f - 300, 44, 600, 24), CercaDelBrasero ? "E · Tienda del brasero   ·   G · Empezar ya" : "Vuelve al brasero para comprar · G · Empezar ya", HUD.Estilo(15), HUD.Ceniza);
+                HUD.Texto(new Rect(Screen.width / 2f - 300, 44, 600, 24),
+                          CercaDeLaTienda ? $"E · {(puestoTienda ? "Puesto del herrero" : "Tienda del brasero")}   ·   G · Empezar ya"
+                                          : $"{(puestoTienda ? "Ve al puesto del herrero" : "Vuelve al brasero")} para comprar · G · Empezar ya", HUD.Estilo(15), HUD.Ceniza);
             if (Jefe && Jefe.Combatiente.Atributos.Vivo)
             {
                 var g = Jefe.Combatiente.Atributos;

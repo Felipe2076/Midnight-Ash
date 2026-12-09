@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Espada_Brasero
   m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Arma
   nombre: Espada del brasero
-  descripcion: Forjada en la llama de la capilla. Cada tajo deja brasas que siguen
-    quemando.
+  descripcion: Forjada en la llama de la capilla. Cada tajo deja brasas que siguen quemando.
   tipo: 0
   efecto: 2
   modelo: {fileID: 8492927263490125529, guid: 0109288aca700044e9a70cf98d1728b7, type: 3}

@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: Farol_Vigilia
   m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Arma
   nombre: Farol de vigilia
-  descripcion: "Luz que no se apaga. El Conjuro aturde a las Sombras; la Barrera
-    cansa menos y la Canalizaci\xF3n cura m\xE1s."
+  descripcion: "Luz que no se apaga. El Conjuro aturde a las Sombras; la Barrera cansa menos y la Canalizaci\xF3n cura m\xE1s."
   tipo: 1
   efecto: 4
   modelo: {fileID: 5314640238217475228, guid: 84f2712e3a2d020468f0497934f41166, type: 3}

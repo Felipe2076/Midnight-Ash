@@ -9,6 +9,7 @@ namespace MidnightAsh
     /// <summary>Máquina de estados de combate común a jugador y guardián. Lee las ventanas de cada movimiento
     /// por fotograma y resuelve golpes, invulnerabilidad, parry, bloqueo, postura y réplica.</summary>
     [RequireComponent(typeof(ReproductorAnimacion), typeof(Atributos), typeof(CharacterController))]
+    [DisallowMultipleComponent]   // un segundo Combatiente (p. ej. añadido por un RequireComponent) dejaría a medias al personaje
     public class Combatiente : MonoBehaviour
     {
         public ConjuntoMovimientos movimientos;
@@ -16,6 +17,7 @@ namespace MidnightAsh
         [Tooltip("Ángulo máximo (grados) para que un parry o un bloqueo cuenten: hay que estar de frente.")]
         public float anguloDefensa = 70f;
         public float giroVelocidad = 720f;
+        [Tooltip("Inercia al andar (s): arranca y frena en este tiempo en vez de en seco.")] public float inercia = 0.09f;
         [Tooltip("Con armadura, los golpes recibidos durante un ataque no lo interrumpen (solo la postura rota).")]
         public bool armaduraAlAtacar;
         public LayerMask capas = ~0;
@@ -55,7 +57,8 @@ namespace MidnightAsh
 
         ReproductorAnimacion anim; Atributos atr; CharacterController cc;
         Movimiento accion; bool activo; int ventana; float multAccion = 1f, finAturdido, velVertical, progresoPrev;
-        Vector3 movPendiente;
+        Vector3 movPendiente, velPedida, velLocomocion;
+        public Vector3 VelocidadLocomocion => velLocomocion;
         Combatiente replicaContra; float replicaHasta;
         readonly HashSet<Combatiente> golpeados = new();
         readonly Dictionary<string, Transform> huesos = new();
@@ -130,7 +133,8 @@ namespace MidnightAsh
             Locomocion(reposo, 1f);
         }
 
-        public void Mover(Vector3 velocidadHorizontal) => movPendiente += velocidadHorizontal * Time.deltaTime;
+        /// <summary>Velocidad de locomoción pedida este fotograma; el personaje la alcanza con inercia.</summary>
+        public void Mover(Vector3 velocidadHorizontal) => velPedida += velocidadHorizontal;
 
         public void Encarar(Vector3 punto, bool instantaneo = false)
         {
@@ -229,8 +233,12 @@ namespace MidnightAsh
                     ActualizarAccion();
                     break;
             }
+            // arranque y frenada suaves; en una acción el impulso de la carrera se apaga deprisa (manda el desplazamiento del clip)
+            float tau = Estado == EstadoCombate.Libre ? inercia : inercia * 0.4f;
+            velLocomocion = Vector3.Lerp(velLocomocion, velPedida, 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(tau, 1e-3f)));
+            velPedida = Vector3.zero;
             velVertical = cc.isGrounded ? -2f : velVertical - 20f * Time.deltaTime;
-            if (cc.enabled) cc.Move(movPendiente + Vector3.up * velVertical * Time.deltaTime);
+            if (cc.enabled) cc.Move(movPendiente + (velLocomocion + Vector3.up * velVertical) * Time.deltaTime);
             movPendiente = Vector3.zero;
         }
 

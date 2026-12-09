@@ -22,6 +22,7 @@ Esta carpeta contiene los scripts que generan el rig y los 17 clips de cada pers
 - **Micromovimiento:**
   - En la marcha, la muñeca se deja arrastrar por el braceo y los dedos se aflojan al ir adelante.
   - En las guardias y posturas en bucle, los dedos respiran a un ritmo distinto en cada mano y las garras del lobo laten.
+  - La cascada de los dedos (cada falange llega un poco después que la anterior) se acorta al final de los clips que no son bucle. Así ningún dedo queda a medio camino en el último fotograma ni da un salto al empalmar con la animación siguiente.
 - **Tronco:** cadera, columna (0,5 fotogramas), pecho (1), cuello y cabeza se mueven con retraso progresivo y ondulan de abajo arriba.
 - **Tangentes:** tronco, cabeza, hombros, cola y dedos usan tangentes automáticas y pasan a través de las poses sin frenar en cada una. Brazos y pies conservan tangentes con tope para no pasarse de la pose (colisiones y apoyo).
 - **Torsión:** la pronación se aplica en la mano y el driver de `GiroAntebrazo` la reparte al 55 % por el antebrazo, así el codo no se retuerce. Los drivers deben conservarse: no uses `animation_data_clear()` en el rig, porque los borra.

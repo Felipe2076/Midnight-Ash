@@ -6,6 +6,15 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/MidnightAsh/Escenas/Oleadas_Mapa.unity
+    guid: 8c9df0dbf77cdcd4aa30dd6d2d9277b8
+  - enabled: 1
+    path: Assets/MidnightAsh/Escenas/Oleadas.unity
+    guid: 4fa288d509ef6fa4eaaa486fb837ea18
+  - enabled: 1
+    path: Assets/MidnightAsh/Escenas/SalaPrueba.unity
+    guid: 23569afc4d7fcc94c97946a00b4a153e
+  - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   m_configObjects:

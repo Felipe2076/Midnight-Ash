@@ -74,6 +74,9 @@ PrefabInstance:
       addedObject: {fileID: 7645360044871017197}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1482d19be5aed8f4ebdefbf97e0533b3, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 1945367466698807882}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1482d19be5aed8f4ebdefbf97e0533b3, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 4027249515755652337}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1482d19be5aed8f4ebdefbf97e0533b3, type: 3}
       insertIndex: -1
@@ -108,9 +111,9 @@ CharacterController:
   m_Height: 2.1
   m_Radius: 0.35
   m_SlopeLimit: 45
-  m_StepOffset: 0.3
+  m_StepOffset: 0.4
   m_SkinWidth: 0.08
-  m_MinMoveDistance: 0.001
+  m_MinMoveDistance: 0
   m_Center: {x: 0, y: 1.05, z: 0}
 --- !u!114 &1415055579375787190
 MonoBehaviour:
@@ -161,6 +164,7 @@ MonoBehaviour:
   multiplicadorReplica: 2.5
   anguloDefensa: 70
   giroVelocidad: 720
+  inercia: 0.09
   armaduraAlAtacar: 0
   capas:
     serializedVersion: 2
@@ -168,6 +172,24 @@ MonoBehaviour:
   reposo: Flotar
   bando: 1
   proyectilPrefab: {fileID: 0}
+--- !u!114 &1945367466698807882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6448396466787892462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e95d93d2db33f1c47bb68d04e0a89c21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Inclinacion
+  porGiro: 2.5
+  porAceleracion: 0.8
+  maxLadeo: 6
+  maxCabeceo: 4
+  suavizado: 0.15
+  velocidadPlena: 1.5
 --- !u!114 &4027249515755652337
 MonoBehaviour:
   m_ObjectHideFlags: 0

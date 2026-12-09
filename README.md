@@ -27,7 +27,7 @@ Crear una rama desde `main` para cada avance y hacer commits que describan el ca
 
 ## Abrir el juego en Unity
 
-El repositorio es un proyecto de **Unity 6000.3.25f1** con el render Built-in.
+El repositorio es un proyecto de **Unity 6000.6.3f1** con **URP** (el mismo que el mapa de Yorkaz). En Windows conviene clonarlo en una ruta corta (por ejemplo `C:\MidnightAsh`): con rutas largas, dos archivos internos del paquete de URP pasan el límite de 260 caracteres y no se importan (no afectan al juego).
 
 1. En Unity Hub, *Add project from disk* y elegir la carpeta del repositorio.
 2. Menú **Midnight Ash › Crear sala de prueba**. Prepara las texturas y los datos de movimiento y crea `Assets/MidnightAsh/Escenas/SalaPrueba.unity`.
@@ -44,12 +44,27 @@ El diseño, los controles con mando y las fases del Guardián están en `Docs/Ju
 
 ## Modo oleadas
 
-La escena principal es `Assets/MidnightAsh/Escenas/Oleadas.unity` (menú **Midnight Ash › Crear modo de oleadas** la regenera). El escenario es provisional hasta que llegue el mapa de Yorkaz: el modo solo necesita un brasero y puntos de aparición (`PuntoAparicion`), así que se pasa a cualquier mapa.
+La escena del juego es `Assets/MidnightAsh/Escenas/Oleadas_Mapa.unity`: el modo de oleadas montado sobre el escenario gótico de Yorkaz (`Assets/Scenes/SampleScene.unity`). El menú **Midnight Ash › Crear oleadas en el mapa** la regenera. La escena de Yorkaz no se toca: el constructor la copia y, sobre la copia, hace esto:
+
+- hornea el NavMesh sobre el terreno y las ruinas;
+- pone el brasero delante del altar y el elfo al pie de la plataforma;
+- levanta el puesto del herrero a 8 m del camino, de cara al elfo, y comprueba que se llega a su mostrador;
+- reparte los adornos (menú **Crear adornos del mapa**): candelabros alrededor del altar, braseros de pie y estandartes en la entrada, tres cementerios con lápidas, cruz, sarcófago, verja, huesos y ánimas, barriles, cajas y bancos de niebla. Ninguno pisa los caminos ni se cruza con las ruinas, y la semilla es fija, así que el mapa sale siempre igual;
+- elige los puntos de aparición sobre el NavMesh, solo donde hay camino hasta el elfo;
+- coloca los charcos de las Sombras y la entrada del jefe por la puerta;
+- reutiliza la cámara de Yorkaz, con su postprocesado.
+
+Si Yorkaz cambia el mapa, basta con volver a ejecutarlo. `Escenas/Oleadas.unity` (la capilla) queda como escena de pruebas. Los Necrófagos de las oleadas ven al elfo desde 40 m: la horda sabe dónde está y no se queda vagando por el mapa.
+
+![Oleadas en el mapa de Yorkaz](Docs/Capturas/Mapa_Oleadas.png)
 
 - **Ritmo:** 30 s de preparación junto al brasero (G empieza antes) y 20 s de descanso entre oleadas.
 - **Oleadas:** las 10 primeras están en una tabla. Desde la 11 crecen solas: 2 Necrófagos y 1 Sombra más cada vez. A partir de la sexta, cada enemigo tiene un 8 % más de vida por oleada. El lobo sale de jefe cada 5 oleadas.
 - **Ceniza:** cada enemigo suelta orbes que vuelan hacia el elfo. Cada oleada superada da 20 de ceniza más 5 por su número. El Necrófago que revienta no da nada.
-- **Tienda en el brasero (E):** cada arma se compra una vez y se mejora dos veces. Se lleva una empuñada en la mano derecha y una mágica en la izquierda.
+- **Puesto del herrero (E junto al mostrador):** un herrero espectral vende las armas, que cuelgan del estante. Al abrir la tienda, la cámara se acerca al mostrador. Cada arma se compra una vez y se mejora dos veces. Se lleva una empuñada en la mano derecha y una mágica en la izquierda. Se maneja con ratón, teclado o mando: flechas para elegir, Enter para comprar o mejorar, F para equipar.
+
+![Puesto del herrero](Docs/Capturas/Puesto_Herrero.png)
+![Adornos del mapa](Docs/Capturas/Adornos_Mapa.png)
 
 | Arma | Tipo | Precio · mejora 1 · mejora 2 | Qué hace |
 |---|---|---|---|
@@ -70,6 +85,7 @@ La escena principal es `Assets/MidnightAsh/Escenas/Oleadas.unity` (menú **Midni
   - el parry, la postura rota, la ceniza, la mejora y la Canalización.
 
   El video `Docs/Capturas/Efectos.mp4` los muestra en el juego.
+- **Fluidez:** los cambios de animación se mezclan en cuatro capas con curva suave, y los ciclos de andar y correr conservan la fase del paso. El elfo arranca y frena con inercia, y se inclina en las curvas. `FluidezTests` cambia de clip a toda velocidad y comprueba que ningún hueso salte más de 30° entre fotogramas (el mayor giro es 27°, el tajo de la Esquiva). El video `Docs/Capturas/Mapa_Oleadas.mp4` recorre el puesto, los adornos, una curva corriendo y la primera oleada.
 - **Paquete:** `Builds/MidnightAsh.unitypackage` lleva todo lo anterior, listo para importar en otro proyecto (ver `Assets/MidnightAsh/LEEME.md`).
 
 ## Personajes animados (V5)

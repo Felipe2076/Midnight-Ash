@@ -23,6 +23,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -44,6 +46,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -65,6 +69,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -86,6 +92,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -107,6 +115,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -128,6 +138,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -149,6 +161,8 @@ MonoBehaviour:
     danioPostura: 22
     activoDesde: 10
     activoHasta: 16
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.7
     alcance: 0.4
@@ -170,6 +184,8 @@ MonoBehaviour:
     danioPostura: 45
     activoDesde: 15
     activoHasta: 20
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Chest
     radio: 1
     alcance: 1.1
@@ -191,6 +207,8 @@ MonoBehaviour:
     danioPostura: 30
     activoDesde: 12
     activoHasta: 16
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.7
     alcance: 0.4
@@ -212,6 +230,8 @@ MonoBehaviour:
     danioPostura: 40
     activoDesde: 6
     activoHasta: 10
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.8
     alcance: 0.3
@@ -233,6 +253,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -254,6 +276,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -275,6 +299,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -296,6 +322,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -317,6 +345,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -338,6 +368,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3
@@ -359,6 +391,8 @@ MonoBehaviour:
     danioPostura: 0
     activoDesde: 0
     activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
     hueso: Hand.R
     radio: 0.5
     alcance: 0.3

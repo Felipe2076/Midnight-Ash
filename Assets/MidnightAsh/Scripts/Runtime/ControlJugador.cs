@@ -35,7 +35,7 @@ namespace MidnightAsh
         {
             if (yo.Objetivo) { yo.Objetivo = null; return; }
             Combatiente mejor = null; float dmin = radioFijar;
-            foreach (var c in FindObjectsByType<Combatiente>(FindObjectsSortMode.None))
+            foreach (var c in FindObjectsByType<Combatiente>())
             {
                 if (c == yo || !c.Atributos.Vivo) continue;
                 float d = Vector3.Distance(c.transform.position, transform.position);

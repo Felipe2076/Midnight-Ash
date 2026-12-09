@@ -22,7 +22,7 @@ namespace MidnightAsh.Tests
         {
             SceneManager.LoadScene("SalaPrueba");
             yield return null; yield return null;
-            partida = Object.FindFirstObjectByType<Partida>();
+            partida = Object.FindAnyObjectByType<Partida>();
             Assert.NotNull(partida, "La escena SalaPrueba no tiene Partida");
             jugador = partida.jugador; guardian = partida.guardian;
         }

@@ -38,6 +38,27 @@ namespace MidnightAsh
         public static bool Reiniciar => (K?.rKey.wasPressedThisFrame ?? false) || (G?.startButton.wasPressedThisFrame ?? false);
         public static bool Listo => (K?.gKey.wasPressedThisFrame ?? false) || (G?.selectButton.wasPressedThisFrame ?? false);
         public static bool Cerrar => (K?.escapeKey.wasPressedThisFrame ?? false) || (G?.buttonEast.wasPressedThisFrame ?? false);
+        /// <summary>Menús: flechas, WASD, cruceta o stick (una pulsación por paso).</summary>
+        public static Vector2Int Navegar
+        {
+            get
+            {
+                int x = 0, y = 0;
+                if (K != null)
+                {
+                    x += (K.rightArrowKey.wasPressedThisFrame || K.dKey.wasPressedThisFrame ? 1 : 0) - (K.leftArrowKey.wasPressedThisFrame || K.aKey.wasPressedThisFrame ? 1 : 0);
+                    y += (K.upArrowKey.wasPressedThisFrame || K.wKey.wasPressedThisFrame ? 1 : 0) - (K.downArrowKey.wasPressedThisFrame || K.sKey.wasPressedThisFrame ? 1 : 0);
+                }
+                if (G != null)
+                {
+                    x += (G.dpad.right.wasPressedThisFrame || G.leftStick.right.wasPressedThisFrame ? 1 : 0) - (G.dpad.left.wasPressedThisFrame || G.leftStick.left.wasPressedThisFrame ? 1 : 0);
+                    y += (G.dpad.up.wasPressedThisFrame || G.leftStick.up.wasPressedThisFrame ? 1 : 0) - (G.dpad.down.wasPressedThisFrame || G.leftStick.down.wasPressedThisFrame ? 1 : 0);
+                }
+                return new Vector2Int(System.Math.Sign(x), System.Math.Sign(y));
+            }
+        }
+        public static bool Confirmar => (K?.enterKey.wasPressedThisFrame ?? false) || (K?.spaceKey.wasPressedThisFrame ?? false) || (G?.buttonSouth.wasPressedThisFrame ?? false);
+        public static bool EquiparArma => (K?.fKey.wasPressedThisFrame ?? false) || (G?.buttonWest.wasPressedThisFrame ?? false);
 #else
         public static Vector2 Mover => Vector2.ClampMagnitude(new Vector2(Input.GetAxisRaw("Horizontal"), Input.GetAxisRaw("Vertical")), 1f);
         public static Vector2 Mirar => new Vector2(Input.GetAxis("Mouse X"), Input.GetAxis("Mouse Y")) * 2f;
@@ -54,6 +75,11 @@ namespace MidnightAsh
         public static bool Reiniciar => Input.GetKeyDown(KeyCode.R);
         public static bool Listo => Input.GetKeyDown(KeyCode.G);
         public static bool Cerrar => Input.GetKeyDown(KeyCode.Escape);
+        public static Vector2Int Navegar => new(
+            (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D) ? 1 : 0) - (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A) ? 1 : 0),
+            (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W) ? 1 : 0) - (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S) ? 1 : 0));
+        public static bool Confirmar => Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space);
+        public static bool EquiparArma => Input.GetKeyDown(KeyCode.F);
 #endif
     }
 }
