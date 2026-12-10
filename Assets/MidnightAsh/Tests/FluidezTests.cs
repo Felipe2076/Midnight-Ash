@@ -16,6 +16,7 @@ namespace MidnightAsh.Tests
         [UnityTest]
         public IEnumerator LosCambiosDeClipNoDanSaltos()
         {
+            MenuPrincipal.Saltar = true;
             SceneManager.LoadScene("Oleadas");
             yield return null; yield return null;
             var modo = Object.FindAnyObjectByType<ModoOleadas>();

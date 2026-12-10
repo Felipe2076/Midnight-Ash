@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 using NUnit.Framework;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
@@ -37,9 +38,12 @@ namespace MidnightAsh.Tests
     class GrabadoraPantalla : MonoBehaviour
     {
         public string carpeta; public int cuadro; public string foto;
+        [Tooltip("Graba también el sonido mezclado (AudioRenderer: va a tiempo con Time.captureFramerate) en audio.wav.")] public bool audio;
+        readonly List<float> muestras = new(); int canales = 2;
 
         IEnumerator Start()
         {
+            if (audio) { canales = AudioSettings.speakerMode == AudioSpeakerMode.Mono ? 1 : 2; AudioRenderer.Start(); }
             var fin = new WaitForEndOfFrame();
             while (true)
             {
@@ -48,7 +52,25 @@ namespace MidnightAsh.Tests
                 File.WriteAllBytes(Path.Combine(carpeta, $"{cuadro++:0000}.jpg"), tex.EncodeToJPG(92));
                 if (foto != null) { File.WriteAllBytes(foto, tex.EncodeToPNG()); foto = null; }
                 Destroy(tex);
+                if (audio)
+                {
+                    var b = new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame() * canales, Allocator.Temp);
+                    AudioRenderer.Render(b); muestras.AddRange(b); b.Dispose();
+                }
             }
+        }
+
+        void OnDestroy()
+        {
+            if (!audio) return;
+            AudioRenderer.Stop();
+            int sr = AudioSettings.outputSampleRate; var ruta = Path.Combine(Path.GetDirectoryName(carpeta), "audio.wav");
+            using var w = new BinaryWriter(File.Create(ruta));
+            int datos = muestras.Count * 2;
+            w.Write(System.Text.Encoding.ASCII.GetBytes("RIFF")); w.Write(36 + datos); w.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+            w.Write(16); w.Write((short)1); w.Write((short)canales); w.Write(sr); w.Write(sr * canales * 2); w.Write((short)(canales * 2)); w.Write((short)16);
+            w.Write(System.Text.Encoding.ASCII.GetBytes("data")); w.Write(datos);
+            foreach (var m in muestras) w.Write((short)Mathf.RoundToInt(Mathf.Clamp(m * 0.85f, -1f, 1f) * 32767f));   // margen: sin picos recortados
         }
     }
 
@@ -57,11 +79,12 @@ namespace MidnightAsh.Tests
         const int FPS = 30;
         ModoOleadas modo; Combatiente elfo; Camera cam; string carpeta; int n; Grabadora grab;
 
-        IEnumerator Cargar(string escena = "Oleadas")
+        IEnumerator Cargar(string escena = "Oleadas", bool menu = false)
         {
             carpeta = System.Environment.GetEnvironmentVariable("MA_CAPTURAS");
             if (string.IsNullOrEmpty(carpeta)) carpeta = Path.Combine(Application.temporaryCachePath, "capturas");
             Directory.CreateDirectory(carpeta);
+            MenuPrincipal.Saltar = !menu; HUD.SinEntrada = true;   // el ratón y el teclado del escritorio no tocan la grabación
             SceneManager.LoadScene(escena);
             yield return null; yield return null;
             modo = Object.FindAnyObjectByType<ModoOleadas>();
@@ -84,14 +107,20 @@ namespace MidnightAsh.Tests
         const string ClaveRecord = "MidnightAsh.RecordOleadas";
         int? recordPrevio;
 
+        string rutaGuardado;
         [SetUp]
-        public void GuardarRecord() => recordPrevio = PlayerPrefs.HasKey(ClaveRecord) ? PlayerPrefs.GetInt(ClaveRecord) : null;
+        public void GuardarRecord()
+        {
+            recordPrevio = PlayerPrefs.HasKey(ClaveRecord) ? PlayerPrefs.GetInt(ClaveRecord) : null;
+            rutaGuardado = Guardado.Ruta; Guardado.Ruta = Path.Combine(Application.temporaryCachePath, "partida_capturas.json");
+        }
 
         [TearDown]
         public void Restaurar()
         {
             Time.captureFramerate = 0;
             if (recordPrevio.HasValue) PlayerPrefs.SetInt(ClaveRecord, recordPrevio.Value); else PlayerPrefs.DeleteKey(ClaveRecord);
+            Guardado.Borrar(); Guardado.Ruta = rutaGuardado; HUD.SinEntrada = false;
         }
 
         void Mirar(Vector3 desde, Vector3 hacia, float fov = 45f)
@@ -458,25 +487,98 @@ namespace MidnightAsh.Tests
             }
         }
 
+        /// <summary>Con ventana (sin -batchmode) graba la pantalla del juego a 1600x900, con la interfaz; en batchmode sigue la cámara.</summary>
+        IEnumerator Pantalla(bool audio = false)
+        {
+            if (Application.isBatchMode) yield break;
+#if UNITY_EDITOR
+            UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1600, 900, "Recorrido Midnight Ash");
+            var vista = System.Type.GetType("UnityEditor.GameView,UnityEditor.CoreModule") ?? System.Type.GetType("UnityEditor.GameView,UnityEditor");
+            if (vista != null) UnityEditor.EditorWindow.GetWindow(vista).Focus();
+#endif
+            Object.Destroy(grab);
+            for (int i = 0; i < 5; i++) yield return null;
+            var video = Path.Combine(carpeta, "video");
+            foreach (var f in Directory.GetFiles(video)) File.Delete(f);
+            pantalla = cam.gameObject.AddComponent<GrabadoraPantalla>(); pantalla.carpeta = video; pantalla.audio = audio;
+        }
+
+        static void Menu(MenuPrincipal m, string metodo, params object[] args) =>
+            typeof(MenuPrincipal).GetMethod(metodo, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(m, args);
+
+        /// <summary>Las pantallas de la interfaz: HUD en la preparación, la tienda, una oleada con objetivo y habilidades en
+        /// espera, el guardián y la derrota.</summary>
+        [UnityTest, Explicit, Category("Capturas")]
+        public IEnumerator CapturarInterfaz()
+        {
+            yield return Cargar("Oleadas_Mapa", menu: true);
+            yield return Pantalla();
+            var menu = modo.GetComponent<MenuPrincipal>();
+            yield return new WaitForSeconds(2.5f); Toma("menu_titulo"); yield return null;
+            Menu(menu, "Elegir", "Opciones");
+            yield return new WaitForSeconds(0.8f); Toma("menu_opciones"); yield return null;
+            Menu(menu, "Elegir", "Volver");
+            menu.NuevaPartida(); for (int i = 0; i < 4; i++) yield return null;
+            modo.control.Habilitado = false;
+            elfo.Atributos.Escalar(0.01f);   // de ×100 a la vida normal: así las barras muestran cifras de partida
+            var frente = modo.puestoTienda; var puesto = frente.parent; var e0 = elfo.transform.position; var br = modo.brasero.transform.position;
+            var tienda = modo.tienda; elfo.GetComponent<Bolsa>().Ganar(780);
+            tienda.Comprar(tienda.catalogo.Find(x => x.nombre == "Hoz de ceniza"));
+            tienda.Comprar(tienda.catalogo.Find(x => x.nombre == "Orbe de brasa"));
+
+            Colocar(elfo, frente.position, puesto.position);
+            var fw = (puesto.position - frente.position).ToPlanoTest().normalized;
+            Mirar(frente.position - fw * 3.6f + Vector3.Cross(Vector3.up, fw) * 1.2f + Vector3.up * 2.2f, frente.position + fw * 2f + Vector3.up * 1.2f, 55f);
+            yield return new WaitForSeconds(1.2f); Toma("hud_preparacion"); yield return null;
+
+            tienda.Abrir();
+            cam.transform.SetPositionAndRotation(tienda.enfoque.position, tienda.enfoque.rotation);
+            tienda.Navegar(new Vector2Int(0, -1));
+            yield return new WaitForSeconds(1.0f); Toma("tienda"); yield return null;
+            tienda.Cerrar(); modo.control.Habilitado = false;
+
+            Colocar(elfo, e0, br);
+            modo.EmpezarOleada();
+            var sombra = modo.Aparecer(modo.prefabSombra); var necro = modo.Aparecer(modo.prefabNecrofago);
+            var fe = (br - e0).ToPlanoTest().normalized; var de = Vector3.Cross(Vector3.up, fe);
+            yield return new WaitForSeconds(0.3f);
+            Colocar(sombra.Combatiente, e0 + fe * 3.2f + de * 0.8f, e0); Colocar(necro.Combatiente, e0 + fe * 5f - de * 1.6f, e0);
+            sombra.GetComponent<IASombra>().enabled = false; necro.GetComponent<IANecrofago>().enabled = false;
+            elfo.Objetivo = sombra.Combatiente; elfo.Encarar(sombra.transform.position, true);
+            elfo.Atributos.RecibirDanio(elfo.Atributos.vidaMax * 0.22f, 0f); elfo.Atributos.Gastar(elfo.Atributos.resistenciaMax * 0.45f);
+            sombra.Combatiente.Atributos.RecibirDanio(sombra.Combatiente.Atributos.vidaMax * 0.3f, 0f);
+            typeof(ControlJugador).GetField("listoProyectil", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.SetValue(modo.control, Time.time + 2.6f);
+            Mirar(e0 - fe * 4.4f + de * 1.3f + Vector3.up * 2.3f, e0 + fe * 3f + Vector3.up * 1.1f, 55f);
+            yield return new WaitForSeconds(0.9f); Toma("hud_oleada"); yield return null;
+
+            var jefe = modo.Aparecer(modo.prefabJefe); jefe.GetComponent<IAGuardian>().Despierto = false;
+            yield return null; Colocar(jefe.Combatiente, e0 + fe * 6f, e0);
+            jefe.Combatiente.Atributos.RecibirDanio(jefe.Combatiente.Atributos.vidaMax * 0.35f, 0f);
+            Mirar(e0 - fe * 4.6f + Vector3.up * 2.6f, e0 + fe * 4f + Vector3.up * 1.4f, 55f);
+            yield return new WaitForSeconds(1.0f); Toma("hud_jefe"); yield return null;
+
+            Menu(menu, "Pausar", true);
+            yield return null; yield return null; Toma("pausa"); yield return null;
+            Menu(menu, "Pausar", false);
+            elfo.Matar();
+            yield return new WaitForSeconds(1.6f); Toma("derrota"); yield return null;
+            yield return null; yield return null;
+        }
+
         /// <summary>Un minuto y medio de partida en el mapa de Yorkaz: vista aérea, el puesto y su tienda, la primera
         /// oleada y el guardián de la quinta. Lanzado con ventana (sin -batchmode) graba la pantalla con el HUD.</summary>
         [UnityTest, Explicit, Category("Capturas")]
-        public IEnumerator CapturarRecorrido()
+        public IEnumerator CapturarRecorrido() => Recorrido(false);
+
+        /// <summary>El tráiler: empieza en el menú principal (la cámara gira sobre el altar con su tema), pulsa «Nueva partida» y
+        /// sigue el recorrido. Graba imagen y sonido (audio.wav) para montarlo con Art/Audio/trailer.py.</summary>
+        [UnityTest, Explicit, Category("Capturas")]
+        public IEnumerator CapturarTrailer() => Recorrido(true);
+
+        IEnumerator Recorrido(bool trailer)
         {
-            yield return Cargar("Oleadas_Mapa");
-            if (!Application.isBatchMode)
-            {
-#if UNITY_EDITOR
-                UnityEditor.PlayModeWindow.SetCustomRenderingResolution(1600, 900, "Recorrido Midnight Ash");
-                var vista = System.Type.GetType("UnityEditor.GameView,UnityEditor.CoreModule") ?? System.Type.GetType("UnityEditor.GameView,UnityEditor");
-                if (vista != null) UnityEditor.EditorWindow.GetWindow(vista).Focus();
-#endif
-                Object.Destroy(grab);
-                for (int i = 0; i < 5; i++) yield return null;
-                var video = Path.Combine(carpeta, "video");
-                foreach (var f in Directory.GetFiles(video)) File.Delete(f);
-                pantalla = cam.gameObject.AddComponent<GrabadoraPantalla>(); pantalla.carpeta = video;
-            }
+            yield return Cargar("Oleadas_Mapa", menu: trailer);
+            yield return Pantalla(audio: trailer);
             var e0 = elfo.transform.position; var br = modo.brasero.transform.position;
             elfo.Atributos.Escalar(0.06f);   // Cargar lo dejó ×100: con ×6 el HUD enseña los golpes
             var restante = typeof(ModoOleadas).GetProperty(nameof(ModoOleadas.Restante));
@@ -487,6 +589,16 @@ namespace MidnightAsh.Tests
             var haciaEntrada = (e0 - br).ToPlanoTest().normalized;
             float ang0 = Mathf.Atan2(haciaEntrada.x, haciaEntrada.z) * Mathf.Rad2Deg;
 
+            if (trailer)
+            {
+                Seccion("Menú");
+                yield return new WaitForSeconds(3f); Toma("menu"); yield return new WaitForSeconds(4.5f);
+                modo.GetComponent<MenuPrincipal>().NuevaPartida();
+                for (int i = 0; i < 4; i++) yield return null;
+                modo.control.Habilitado = false; restante.SetValue(modo, 45f);
+            }
+            else
+            {
             Seccion("El mapa de Yorkaz");
             for (float t = 0f; t < 7f; t += Time.deltaTime)
             {
@@ -495,6 +607,7 @@ namespace MidnightAsh.Tests
                 Mirar(centro + new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * 36f + Vector3.up * 21f, centro, 55f);
                 if (Cruza(t, 3.5f)) Toma("vista_aerea");
                 yield return null;
+            }
             }
 
             Seccion("Preparación: la oleada llega en 45 s");

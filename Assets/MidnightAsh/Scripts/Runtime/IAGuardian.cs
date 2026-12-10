@@ -78,6 +78,7 @@ namespace MidnightAsh
 
         void AlActivar(Movimiento m)
         {
+            if (m.nombre == "Ataque" || m.nombre == "Zarpazo") AudioCapilla.Sonar("Guardian_Golpe", PuntoImpacto);
             if (m.nombre != "Zarpazo" || Fase != 3) return;
             if (aviso) Destroy(aviso.gameObject);
             AnilloCeniza.Crear(PuntoImpacto, radioOnda, yo);   // la onda se expande y daña a su paso

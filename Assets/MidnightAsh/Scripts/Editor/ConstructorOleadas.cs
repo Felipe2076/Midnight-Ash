@@ -236,6 +236,7 @@ namespace MidnightAsh.EditorTools
             var modo = new GameObject("Modo oleadas").AddComponent<ModoOleadas>();
             modo.jugador = jugador; modo.control = control; modo.brasero = brasero; modo.tienda = tienda;
             modo.prefabNecrofago = p.necrofago; modo.prefabSombra = p.sombra; modo.prefabJefe = p.jefe;
+            modo.gameObject.AddComponent<MenuPrincipal>();   // menú principal sobre el mapa y pausa con Esc
             return modo;
         }
 

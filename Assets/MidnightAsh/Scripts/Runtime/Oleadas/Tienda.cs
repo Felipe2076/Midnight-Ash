@@ -23,7 +23,7 @@ namespace MidnightAsh
         public void Abrir()
         {
             if (Abierta || !arsenal) return;
-            Abierta = true; abiertaEn = Time.frameCount;
+            Abierta = true; abiertaEn = Time.frameCount; AudioCapilla.Interfaz("UI_Abrir");
             if (control) control.Habilitado = false;
             Camara(enfoque);
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
@@ -32,7 +32,7 @@ namespace MidnightAsh
         public void Cerrar()
         {
             if (!Abierta) return;
-            Abierta = false;
+            Abierta = false; AudioCapilla.Interfaz("UI_Cerrar");
             if (control) control.Habilitado = true;
             Camara(null);
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
@@ -49,26 +49,34 @@ namespace MidnightAsh
 
         void Update()
         {
-            if (!Abierta || Time.frameCount <= abiertaEn) return;
+            if (!Abierta || Time.frameCount <= abiertaEn || HUD.SinEntrada) return;
             if (Entrada.Cerrar || Entrada.Interactuar) { Cerrar(); return; }
             Navegar(Entrada.Navegar);
             var a = Seleccionada;
             if (!a) return;
             if (Entrada.Confirmar && arsenal.Nivel(a) < a.NivelMax) Comprar(a);
-            if (Entrada.EquiparArma && arsenal.Nivel(a) > 0 && arsenal.Equipar(a)) Avisar($"{a.nombre} equipada");
+            if (Entrada.EquiparArma && arsenal.Nivel(a) > 0) Equipar(a);
         }
 
         /// <summary>Mueve la selección: x cambia de columna (empuñadas / mágicas) e y sube (+1) o baja (−1) en la lista.</summary>
         public void Navegar(Vector2Int n)
         {
+            if (n != Vector2Int.zero) AudioCapilla.Interfaz("UI_Mover", 0.6f);
             if (n.x != 0) columna = Mathf.Clamp(columna + n.x, 0, 1);
             fila = Mathf.Clamp(fila - n.y, 0, Mathf.Max(0, Columna(columna == 0 ? TipoArma.Empunada : TipoArma.Magica).Count - 1));
+        }
+
+        public void Equipar(Arma a)
+        {
+            if (!arsenal.Equipar(a)) return;
+            AudioCapilla.Interfaz("UI_Confirmar"); Avisar($"{a.nombre} equipada");
         }
 
         /// <summary>Compra o mejora (lo usan los botones y las pruebas).</summary>
         public bool Comprar(Arma a)
         {
             bool ok = arsenal.ComprarOMejorar(a);
+            AudioCapilla.Interfaz(!ok ? "UI_Error" : arsenal.Nivel(a) == 1 ? "Compra" : "Mejora");
             Avisar(ok ? (arsenal.Nivel(a) == 1 ? $"Has comprado {a.nombre}" : $"{a.nombre} sube a nivel {arsenal.Nivel(a)}") : "No te llega la ceniza");
             return ok;
         }
@@ -102,60 +110,63 @@ namespace MidnightAsh
         void OnGUI()
         {
             if (!Abierta || !arsenal) return;
-            float w = Mathf.Min(980f, Screen.width - 40f), h = Mathf.Min(620f, Screen.height - 40f);
-            var r = new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+            var previa = HUD.Lienzo(); float W = HUD.Ancho, H = HUD.AltoVirtual;
+            HUD.Oscurecer(0.35f);
+            float w = Mathf.Min(1080f, W - 60f), h = Mathf.Min(744f, H - 30f);
+            var r = new Rect((W - w) / 2f, (H - h) / 2f, w, h);
             HUD.Panel(r);
-            var estiloTitulo = HUD.Estilo(28, TextAnchor.MiddleLeft, FontStyle.Bold);
-            HUD.Texto(new Rect(r.x + 24, r.y + 14, w - 48, 40), titulo, estiloTitulo, HUD.Ceniza);
-            HUD.Texto(new Rect(r.x + 24, r.y + 14, w - 48, 40), $"{(Bolsa ? Bolsa.Ceniza : 0)} ceniza", HUD.Estilo(22, TextAnchor.MiddleRight, FontStyle.Bold), HUD.Ceniza);
+            HUD.Texto(new Rect(r.x, r.y + 24, w, 44), titulo, HUD.Estilo(34, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Oro);
+            HUD.Separador(new Rect(r.center.x - 250, r.y + 68, 500, 16));
+            HUD.Imagen(new Rect(r.xMax - 78, r.y + 30, 34, 34), "Icono_Ceniza");
+            HUD.Texto(new Rect(r.xMax - 280, r.y + 28, 196, 38), $"{(Bolsa ? Bolsa.Ceniza : 0)}", HUD.Estilo(28, TextAnchor.MiddleRight, FontStyle.Bold), HUD.Ceniza);
 
-            float colW = (w - 72f) / 2f, y0 = r.y + 70f;
-            Columna(new Rect(r.x + 24, y0, colW, h - 130f), "Empuñadas", TipoArma.Empunada);
-            Columna(new Rect(r.x + 48 + colW, y0, colW, h - 130f), "Mágicas", TipoArma.Magica);
+            float colW = (w - 100f) / 2f, y0 = r.y + 94f;
+            Columna(new Rect(r.x + 40, y0, colW, h - 160f), "Empuñadas", TipoArma.Empunada);
+            Columna(new Rect(r.x + 60 + colW, y0, colW, h - 160f), "Mágicas", TipoArma.Magica);
 
-            var pie = HUD.Estilo(15);
-            string m = Time.unscaledTime < mensajeHasta ? Mensaje : "Flechas o cruceta: elegir · Intro o A: comprar o mejorar · F o X: equipar · E o Esc: cerrar";
-            HUD.Texto(new Rect(r.x, r.yMax - 48, w, 30), m, pie, Color.white);
+            bool aviso = Time.unscaledTime < mensajeHasta;
+            string m = aviso ? Mensaje : "Flechas o cruceta: elegir   ·   Intro o A: comprar o mejorar   ·   F o X: equipar   ·   E o Esc: cerrar";
+            HUD.Texto(new Rect(r.x, r.yMax - 56, w, 28), m, HUD.Estilo(aviso ? 18 : 14, TextAnchor.MiddleCenter, aviso ? FontStyle.Bold : FontStyle.Normal), aviso ? HUD.Oro : HUD.Hueso);
+            GUI.matrix = previa;
         }
 
         void Columna(Rect r, string titulo, TipoArma tipo)
         {
-            HUD.Texto(new Rect(r.x, r.y, r.width, 26), titulo, HUD.Estilo(20, TextAnchor.MiddleLeft, FontStyle.Bold), new Color(0.85f, 0.8f, 0.75f));
-            float y = r.y + 34f;
+            HUD.Texto(new Rect(r.x + 6, r.y, r.width, 28), titulo, HUD.Estilo(22, TextAnchor.MiddleLeft, FontStyle.Bold), HUD.Hueso);
+            float y = r.y + 36f;
             foreach (var a in catalogo)
             {
                 if (!a || a.tipo != tipo) continue;
-                var rt = new Rect(r.x, y, r.width, 112f);
-                if (a == Seleccionada) { GUI.color = HUD.Ceniza; GUI.DrawTexture(new Rect(rt.x - 3, rt.y - 3, rt.width + 6, rt.height + 6), Texture2D.whiteTexture); GUI.color = Color.white; }
-                Tarjeta(rt, a);
-                y += 120f;
+                Tarjeta(new Rect(r.x, y, r.width, 172f), a, a == Seleccionada);
+                y += 178f;
             }
         }
 
-        void Tarjeta(Rect r, Arma a)
+        void Tarjeta(Rect r, Arma a, bool elegida)
         {
             int nivel = arsenal.Nivel(a); bool equipada = arsenal.Equipada(a);
-            GUI.color = equipada ? new Color(a.color.r, a.color.g, a.color.b, 0.35f) : new Color(1f, 1f, 1f, 0.06f);
-            GUI.DrawTexture(r, Texture2D.whiteTexture); GUI.color = Color.white;
-            string estrellas = nivel == 0 ? "" : $"  <color=#f3b862>{new string('●', nivel)}{new string('○', a.NivelMax - nivel)}</color>";
-            HUD.Texto(new Rect(r.x + 10, r.y + 6, r.width - 150, 24), $"<b>{a.nombre}</b>{estrellas}", HUD.Estilo(17, TextAnchor.MiddleLeft), Color.white);
-            HUD.Texto(new Rect(r.x + 10, r.y + 30, r.width - 150, 40), a.descripcion, HUD.Estilo(13, TextAnchor.UpperLeft, FontStyle.Italic, true), new Color(0.82f, 0.78f, 0.74f));
-            var n = a.Nivel(Mathf.Max(nivel, 1));
-            string det = Detalle(a, n);
+            HUD.Nueve(r, elegida ? "Carta_Elegida" : "Carta", elegida ? 24 : 16, elegida ? 24 : 16, elegida ? 24 : 16, elegida ? 24 : 16);
+            if (equipada && Event.current.type == EventType.Repaint)
+            {
+                GUI.color = new Color(a.color.r, a.color.g, a.color.b, 0.14f);
+                GUI.DrawTexture(new Rect(r.x + 8, r.y + 8, r.width - 16, r.height - 16), Texture2D.whiteTexture); GUI.color = Color.white;
+            }
+            HUD.Imagen(new Rect(r.x + 10, r.y + 12, 100, 100), HUD.IconoArma(a), nivel > 0 ? Color.white : new Color(0.55f, 0.55f, 0.55f, 1f));
+            float tx = r.x + 118, tw = r.width - 118 - 152;
+            HUD.Texto(new Rect(tx, r.y + 10, tw, 26), a.nombre, HUD.Estilo(19, TextAnchor.MiddleLeft, FontStyle.Bold), HUD.Hueso);
+            HUD.Gemas(new Rect(tx, r.y + 38, 0f, 16f), nivel, a.NivelMax);
+            HUD.Texto(new Rect(tx, r.y + 58, tw, 50), a.descripcion, HUD.Estilo(13, TextAnchor.UpperLeft, FontStyle.Italic, true), new Color(0.84f, 0.8f, 0.76f));
+            string det = Detalle(a, a.Nivel(Mathf.Max(nivel, 1)));
             if (nivel > 0 && nivel < a.NivelMax) det += $"\n<color=#f3b862>Nivel {nivel + 1}: {Detalle(a, a.Nivel(nivel + 1))}</color>";
-            HUD.Texto(new Rect(r.x + 10, r.y + 68, r.width - 150, 42), det, HUD.Estilo(12, TextAnchor.UpperLeft, FontStyle.Normal, true), new Color(0.9f, 0.88f, 0.85f));
+            HUD.Texto(new Rect(tx, r.y + 110, tw, 58), det, HUD.Estilo(12, TextAnchor.UpperLeft, FontStyle.Italic, true), new Color(0.92f, 0.9f, 0.86f));
 
             int coste = arsenal.CosteSiguiente(a);
-            var b = new Rect(r.xMax - 132, r.y + 12, 120, 38);
-            if (nivel >= a.NivelMax) { GUI.enabled = false; GUI.Button(b, "Al máximo"); GUI.enabled = true; }
-            else
-            {
-                GUI.enabled = Bolsa && Bolsa.Ceniza >= coste;
-                if (GUI.Button(b, nivel == 0 ? $"Comprar\n{coste}" : $"Mejorar\n{coste}")) Comprar(a);
-                GUI.enabled = true;
-            }
-            if (nivel > 0 && !equipada && GUI.Button(new Rect(r.xMax - 132, r.y + 58, 120, 30), "Equipar")) arsenal.Equipar(a);
-            if (equipada) HUD.Texto(new Rect(r.xMax - 132, r.y + 58, 120, 30), "Equipada", HUD.Estilo(14, TextAnchor.MiddleCenter, FontStyle.Bold), a.color);
+            var b = new Rect(r.xMax - 148, r.y + 16, 136, 46);
+            if (nivel >= a.NivelMax) HUD.Boton(b, "Al máximo", false, false, 15);
+            else if (HUD.Boton(b, (nivel == 0 ? "Comprar " : "Mejorar ") + coste, Bolsa && Bolsa.Ceniza >= coste, elegida, 15)) Comprar(a);
+            var e = new Rect(r.xMax - 148, r.y + 70, 136, 42);
+            if (equipada) HUD.Texto(e, "Equipada", HUD.Estilo(16, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Oro);
+            else if (nivel > 0 && HUD.Boton(e, "Equipar", true, false, 15)) Equipar(a);
         }
     }
 }

@@ -17,6 +17,7 @@ namespace MidnightAsh.Tests
         {
             // el paquete no lleva el mapa de Yorkaz: sin él la escena no existe (se crea con Midnight Ash › Crear oleadas en el mapa)
             if (!Application.CanStreamedLevelBeLoaded("Oleadas_Mapa")) Assert.Ignore("Falta la escena Oleadas_Mapa: este proyecto no tiene el mapa de Yorkaz");
+            MenuPrincipal.Saltar = true;
             SceneManager.LoadScene("Oleadas_Mapa");
             yield return null; yield return null;
             var modo = Object.FindAnyObjectByType<ModoOleadas>();

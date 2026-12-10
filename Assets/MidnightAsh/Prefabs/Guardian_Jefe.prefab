@@ -74,6 +74,9 @@ PrefabInstance:
       addedObject: {fileID: 280736529146574078}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0209e0191713c644bb65ba0496477d98, type: 3}
       insertIndex: -1
+      addedObject: {fileID: 9222985102924257994}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0209e0191713c644bb65ba0496477d98, type: 3}
+      insertIndex: -1
       addedObject: {fileID: 1009470882281042225}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0209e0191713c644bb65ba0496477d98, type: 3}
       insertIndex: -1
@@ -172,6 +175,30 @@ MonoBehaviour:
   reposo: Guardia
   bando: 1
   proyectilPrefab: {fileID: 0}
+--- !u!114 &9222985102924257994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7483964794461416318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31bb6f277d1277142a0a32dda756adb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.VozCombatiente
+  esfuerzo: 
+  golpeFuerte: 
+  dolor: 
+  muerte: 
+  reposo: 
+  cansado: 
+  probEsfuerzo: 0.55
+  cadaReposo: {x: 0, y: 0}
+  zancada: 0.9
+  tonoVoz: 1
+  tonoPasos: 1
+  volumenPasos: 0.7
 --- !u!114 &1009470882281042225
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -63,6 +63,7 @@ namespace MidnightAsh
         void Impactar(Combatiente c)
         {
             c.RecibirGolpe(autor, danio, danioPostura);
+            AudioCapilla.Sonar("Conjuro_Impacto", transform.position, 0.9f);
             if (luz && c.GetComponent<IASombra>()) c.Aturdir(aturdimientoLuz);
             if (radioExplosion > 0f)
                 foreach (var col in Physics.OverlapSphere(transform.position, radioExplosion, ~0, QueryTriggerInteraction.Ignore))

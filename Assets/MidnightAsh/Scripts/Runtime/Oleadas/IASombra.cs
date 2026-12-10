@@ -33,6 +33,7 @@ namespace MidnightAsh
         {
             Efectos.Reproducir("CharcoSombra", transform.position + Vector3.up * 0.02f, Quaternion.identity, null, 2.5f);
             yo.Ejecutar("Emerger");
+            AudioCapilla.Sonar("Sombra_Emerger", transform.position);
             Fase = Estado.Emerge; decideEn = Time.time + pensar;
         }
 
@@ -77,7 +78,7 @@ namespace MidnightAsh
                 float r = Random.value;
                 if (PuedeSaltar && r < 0.25f) { Desvanecer(agarre: false); return; }
                 if (PuedeSaltar && r < 0.45f) { Desvanecer(agarre: true); return; }
-                if (dist <= ataque) { yo.Encarar(jugador.transform.position, true); if (yo.Ejecutar("ZarpazoDoble")) { Fase = Estado.Ataca; return; } }
+                if (dist <= ataque) { yo.Encarar(jugador.transform.position, true); if (yo.Ejecutar("ZarpazoDoble")) { AudioCapilla.Sonar("Sombra_Zarpazo", transform.position); Fase = Estado.Ataca; return; } }
                 else { Deslizar(jugador.transform.position, deslizar); return; }   // se lanza a por ti hasta tenerte a tiro
             }
             if (dist > acecho + 1.5f) Deslizar(jugador.transform.position, deslizar * 0.6f);
@@ -114,6 +115,7 @@ namespace MidnightAsh
             var j = jugador.transform;
             destino = siguienteAgarre ? j.position : j.position - Plano(j.forward).normalized * 1.8f;
             QuitarAviso();
+            AudioCapilla.Sonar("Sombra_Aviso", destino);
             aviso = Efectos.Reproducir(siguienteAgarre ? "AvisoAgarre" : "OjosSombra", destino + Vector3.up * (siguienteAgarre ? 0.02f : 1.9f),
                                        Quaternion.LookRotation(Plano(j.position - destino) + j.forward * 0.01f), null, 0f);
             Fase = Estado.Espera; esperaHasta = Time.time + (siguienteAgarre ? avisoAgarre : avisoEspalda);

@@ -98,6 +98,48 @@ Lo graba la prueba `CapturasEfectos.CapturarRecorrido`. Para que salga la interf
 - **Fluidez:** los cambios de animación se mezclan en cuatro capas con curva suave, y los ciclos de andar y correr conservan la fase del paso. El elfo arranca y frena con inercia, y se inclina en las curvas. `FluidezTests` cambia de clip a toda velocidad y comprueba que ningún hueso salte más de 30° entre fotogramas (el mayor giro es 27°, el tajo de la Esquiva). El video `Docs/Capturas/Mapa_Oleadas.mp4` recorre el puesto, los adornos, una curva corriendo y la primera oleada.
 - **Paquete:** `Builds/MidnightAsh.unitypackage` lleva todo lo anterior, listo para importar en otro proyecto (ver `Assets/MidnightAsh/LEEME.md`).
 
+## Sonido, interfaz y menú
+
+- **Banda sonora adaptativa** (`Musica.cs`). La compuso el proyecto en `Art/Audio/musica.py` y la toca un banco orquestal libre:
+  - durante el descanso suena un tema tranquilo de cuerdas, arpa, coro y celesta;
+  - cuando acaba el descanso entra el tema épico de la oleada, con taikos, ostinato de cuerdas, metales y coro;
+  - mientras vive el guardián suena su propio tema;
+  - el menú tiene su tema;
+  - cada cambio de fase tiene su golpe musical: empieza la oleada, oleada superada o derrota.
+- **Voces humanas y criaturas** (`VozCombatiente.cs`). Son grabaciones reales de packs libres CC0:
+  - el elfo se queja al atacar, grita al recibir golpes y al morir, y jadea cuando se queda sin resistencia;
+  - el Necrófago gime y grita, la Sombra susurra y el guardián gruñe y ruge;
+  - suenan pasos en el suelo, con un paso más pesado para el guardián, y la Sombra no tiene pasos porque flota.
+- **Efectos:**
+  - silbido propio de cada arma;
+  - impactos, choque metálico del parry, barrera y conjuros;
+  - mecha y estallido del Necrófago;
+  - ceniza, tienda y menú;
+  - fuego del brasero y viento.
+
+  Todo pasa por `AudioCapilla`, que elige una variante al azar en cada uso, y los volúmenes van por canal. Las fuentes y licencias están en `Assets/MidnightAsh/Audio/CREDITOS.md`.
+- **Interfaz gótica** (`HUD.cs`, arte generado en `Art/UI`). Se adapta a cualquier resolución y lleva:
+  - el retrato del elfo en un marco dorado;
+  - barras de vida y resistencia con remate en punta, que muestran el daño reciente;
+  - las gemas de esquiva;
+  - la llama del brasero con el descanso o los enemigos que quedan;
+  - la placa de la oleada y la ceniza;
+  - la barra del enemigo al que miras;
+  - las habilidades con su enfriamiento y las armas con su icono y su nivel;
+  - la barra del guardián.
+
+  La tienda tiene panel dorado, cartas con el icono de cada arma, gemas de nivel y botones. La letra es Cinzel (licencia OFL).
+- **Menú principal sobre el mapa** (`MenuPrincipal.cs`). La cámara gira sobre el altar y ofrece:
+  - Continuar partida;
+  - Nueva partida;
+  - Opciones: volumen de música, efectos, voces e interfaz, pantalla completa y calidad;
+  - Salir.
+
+  En partida, Esc pausa el juego. La partida se guarda al empezar cada descanso (`Guardado.cs`) y «Continuar» vuelve a esa oleada con la ceniza y las armas.
+![Menú, opciones, pausa, HUD, tienda y derrota](Docs/Capturas/Interfaz.jpg)
+
+- **Tráiler** (`Docs/Capturas/Midnight_Ash_Trailer_Juego.mp4`). Empieza en el menú y sigue la partida con la música y los sonidos del juego. Lo graba `CapturasEfectos.CapturarTrailer` con ventana, y lo monta `Art/Audio/trailer.py` en versión horizontal y vertical.
+
 ## Personajes animados (V5)
 
 Los personajes actuales son `Personajes/Elfo/Elfo.blend` y `Personajes/Lobo/Lobo.blend`. Cada uno tiene un rig con dedos, pies IK, capa o taparrabos con resortes, pelo u orejas, y 17 clips hechos con poses clave en lugar de ondas por fotograma. Ropa, brazos, cola, pelo y orejas colisionan entre sí y con el suelo, y los pequeños roces que quedan están medidos clip a clip en el LEEME. El paquete para Unity está en `Assets/MidnightAsh/Personajes/PackV5/`. Los videos de muestra, los scripts que lo regeneran y el detalle de las colisiones están en `Art/Blender/V5/` (ver su `LEEME.md`).

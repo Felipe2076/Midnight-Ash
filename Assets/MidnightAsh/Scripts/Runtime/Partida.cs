@@ -21,6 +21,7 @@ namespace MidnightAsh
 
         void Start()
         {
+            AudioCapilla.IniciarMusica(gameObject);
             Restante = duracion;
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         }
@@ -68,8 +69,8 @@ namespace MidnightAsh
             if (!jugador || !guardian) return;
             var est = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter };
             var a = jugador.Atributos;
-            Barra(new Rect(24, 22, 320, 18), a.Vida / a.vidaMax, new Color(0.75f, 0.15f, 0.15f));
-            Barra(new Rect(24, 44, 260, 12), a.Resistencia / a.resistenciaMax, new Color(0.35f, 0.75f, 0.35f));
+            HUD.Vitales(a);
+            HUD.EnemigosVisibles();
             if (control)
             {
                 for (int i = 0; i < control.cargasMax; i++) Barra(new Rect(24 + i * 26, 62, 22, 8), Mathf.Clamp01(control.Cargas - i), new Color(0.9f, 0.85f, 0.5f));
@@ -80,7 +81,7 @@ namespace MidnightAsh
             if (Estado != EstadoPartida.Esperando)
             {
                 var g = guardian.Atributos;
-                GUI.Label(new Rect(Screen.width / 2 - 260, Screen.height - 74, 520, 24), "Guardián de Ceniza", est);
+                GUI.Label(new Rect(Screen.width / 2 - 260, Screen.height - 74, 520, 24), $"Guardián de Ceniza   {Mathf.CeilToInt(g.Vida)} / {Mathf.CeilToInt(g.vidaMax)}", est);
                 Barra(new Rect(Screen.width / 2 - 260, Screen.height - 48, 520, 16), g.Vida / g.vidaMax, new Color(0.8f, 0.3f, 0.1f));
                 Barra(new Rect(Screen.width / 2 - 260, Screen.height - 28, 520, 6), g.Postura / g.posturaMax, new Color(0.95f, 0.8f, 0.3f));
             }

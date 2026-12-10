@@ -49,6 +49,8 @@ namespace MidnightAsh
         public Combatiente UltimoAtacante { get; private set; }
         public float UltimoEventoTiempo { get; private set; } = -99f;
         public event Action<Movimiento> AlActivar;
+        /// <summary>Empieza una acción (ataque, esquiva, conjuro...): la usan las voces para el quejido de esfuerzo.</summary>
+        public event Action<Movimiento> AlEjecutar;
         /// <summary>Un golpe propio conecta: (víctima, daño aplicado). Lo usan las armas (quemadura, drenaje) y los efectos.</summary>
         public event Action<Combatiente, float> AlImpactar;
         public event Action<Proyectil> AlLanzar;
@@ -114,6 +116,7 @@ namespace MidnightAsh
             accion = mov; Estado = EstadoCombate.Accion; activo = false; ventana = 0; multAccion = multiplicador; progresoPrev = 0f;
             golpeados.Clear();
             anim.Reproducir(mov, 0.08f);
+            AlEjecutar?.Invoke(mov);
             return true;
         }
 

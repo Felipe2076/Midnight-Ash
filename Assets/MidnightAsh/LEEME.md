@@ -24,6 +24,8 @@ Abre `Escenas/Oleadas_Mapa.unity` (o la capilla de prueba, `Escenas/Oleadas.unit
 | Puesto del herrero (abrir y cerrar junto al mostrador) | E (Esc también cierra) | B |
 | En la tienda: elegir / comprar o mejorar / equipar | flechas o WASD / Enter o Espacio / F (o clic en los botones) | cruceta o stick / A / X |
 | Empezar la oleada / reintentar tras caer | G / R | Select / Start |
+| Pausa (continuar, opciones, menú principal) / volver al menú tras caer | Esc | B |
+| Menús: elegir / aceptar / volver | flechas o ratón / Intro / Esc | cruceta / A / B |
 
 ## Contenido
 

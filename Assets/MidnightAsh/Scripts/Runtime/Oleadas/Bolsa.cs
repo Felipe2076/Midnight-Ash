@@ -18,6 +18,9 @@ namespace MidnightAsh
             AlCambiar?.Invoke(ceniza);
         }
 
+        /// <summary>Al cargar una partida guardada.</summary>
+        public void Fijar(int cantidad, int total) { ceniza = Mathf.Max(0, cantidad); Total = Mathf.Max(0, total); AlCambiar?.Invoke(ceniza); }
+
         public bool Gastar(int cantidad)
         {
             if (cantidad < 0 || cantidad > ceniza) return false;

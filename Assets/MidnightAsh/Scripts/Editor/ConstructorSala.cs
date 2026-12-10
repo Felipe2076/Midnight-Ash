@@ -115,6 +115,7 @@ namespace MidnightAsh.EditorTools
             go.AddComponent<ReproductorAnimacion>();
             go.AddComponent<Atributos>();
             var c = go.AddComponent<Combatiente>(); c.movimientos = conjunto;
+            go.AddComponent<VozCombatiente>();   // voz y pasos: elige sus sonidos según quién es
             go.AddComponent<Inclinacion>();   // después del Combatiente: lo exige (RequireComponent) y si no, Unity crearía otro vacío
             return c;
         }

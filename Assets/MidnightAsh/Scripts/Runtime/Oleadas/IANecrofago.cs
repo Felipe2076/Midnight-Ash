@@ -18,15 +18,17 @@ namespace MidnightAsh
 
         public Estado Fase { get; private set; }
         Combatiente yo; Enemigo enemigo; Ruta ruta = new(); Renderer[] cuerpos; MaterialPropertyBlock mpb;
+        AudioSource voz;
         float rumboHasta; Vector3 rumbo; float inicioMecha = -1f;
         static readonly int Emision = Shader.PropertyToID("_EmissionColor");
 
         void Awake()
         {
+            voz = AudioCapilla.Fuente(gameObject);
             yo = GetComponent<Combatiente>(); enemigo = GetComponent<Enemigo>();
             yo.armaduraAlAtacar = true;   // los golpes sueltos no cortan la mecha: hay que romperle la postura
             cuerpos = GetComponentsInChildren<SkinnedMeshRenderer>(); mpb = new MaterialPropertyBlock();
-            yo.AlMorir += _ => { Fase = Estado.Muerto; Brillo(0.2f); };
+            yo.AlMorir += _ => { voz.Stop(); Fase = Estado.Muerto; Brillo(0.2f); };
         }
 
         bool Ve()
@@ -46,7 +48,7 @@ namespace MidnightAsh
             switch (Fase)
             {
                 case Estado.Deambula:
-                    if (Ve() || Distancia < 3f) { if (yo.Ejecutar("Grito")) Fase = Estado.Grita; break; }
+                    if (Ve() || Distancia < 3f) { if (yo.Ejecutar("Grito")) { voz.PlayOneShot(AudioCapilla.Clip("Necro_Grito")); Fase = Estado.Grita; } break; }
                     Deambular();
                     break;
                 case Estado.Grita:
@@ -54,13 +56,13 @@ namespace MidnightAsh
                     break;
                 case Estado.Corre:
                     if (!jugador || !jugador.Atributos.Vivo) { Fase = Estado.Deambula; break; }
-                    if (Distancia < distanciaMecha && yo.Libre) { if (yo.Ejecutar("Mecha")) { Fase = Estado.Mecha; inicioMecha = Time.time; } break; }
+                    if (Distancia < distanciaMecha && yo.Libre) { if (yo.Ejecutar("Mecha")) { voz.PlayOneShot(AudioCapilla.Clip("Necro_Mecha")); Fase = Estado.Mecha; inicioMecha = Time.time; } break; }
                     if (yo.Libre) Andar("CarreraTorpe", correr, jugador.transform.position);
                     break;
                 case Estado.Mecha:
                     if (yo.Estado == EstadoCombate.Aturdido)   // postura rota: la mecha se apaga y vuelve a perseguir
                     {
-                        Fase = Estado.Corre; inicioMecha = -1f; Brillo(brilloReposo);
+                        voz.Stop(); Fase = Estado.Corre; inicioMecha = -1f; Brillo(brilloReposo);
                         break;
                     }
                     Brillo(Mathf.Lerp(brilloReposo, brilloMecha, Mathf.Clamp01((Time.time - inicioMecha) / 1.2f)) * (1f + 0.25f * Mathf.Sin(Time.time * 40f)));
@@ -108,6 +110,7 @@ namespace MidnightAsh
         {
             if (Fase == Estado.Muerto) return;
             var centro = transform.position + Vector3.up * 1f;
+            AudioCapilla.Sonar("Necro_Estallido", centro);
             Efectos.Reproducir("ExplosionNecrofago", centro, Quaternion.identity);
             foreach (var col in Physics.OverlapSphere(centro, radioExplosion, ~0, QueryTriggerInteraction.Ignore))
             {

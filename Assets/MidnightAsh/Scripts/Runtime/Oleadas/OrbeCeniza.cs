@@ -36,7 +36,7 @@ namespace MidnightAsh
                 var hacia = destino - transform.position;
                 vel = Vector3.MoveTowards(vel, hacia.normalized * velocidad, aceleracion * Time.deltaTime);
                 velocidad += 6f * Time.deltaTime;
-                if (hacia.magnitude < 0.45f) { bolsa.Ganar(valor); Efectos.Reproducir("RecogerCeniza", destino, Quaternion.identity, bolsa.transform); Destroy(gameObject); return; }
+                if (hacia.magnitude < 0.45f) { bolsa.Ganar(valor); AudioCapilla.Interfaz("Ceniza", 0.5f); Efectos.Reproducir("RecogerCeniza", destino, Quaternion.identity, bolsa.transform); Destroy(gameObject); return; }
             }
             transform.position += vel * Time.deltaTime;
             if (transform.position.y < 0.2f) { transform.position = new Vector3(transform.position.x, 0.2f, transform.position.z); vel.y = Mathf.Abs(vel.y) * 0.3f; }

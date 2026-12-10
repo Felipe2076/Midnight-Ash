@@ -23,6 +23,7 @@ namespace MidnightAsh
         void Awake()
         {
             yo = GetComponent<Combatiente>(); bolsa = GetComponent<Bolsa>();
+            yo.AlActivar += SonidoAtaque;
             yo.AlImpactar += AlImpactar;
             yo.AlLanzar += AlLanzar;
         }
@@ -36,6 +37,17 @@ namespace MidnightAsh
 
         // ------------------------------------------------------------- consultas
         public int Nivel(Arma a) { foreach (var p in poseidas) if (p.arma == a) return p.nivel; return 0; }
+        /// <summary>Armas que tiene y su nivel (para guardar la partida).</summary>
+        public IEnumerable<Poseida> Poseidas => poseidas;
+
+        /// <summary>Devuelve un arma con su nivel al cargar una partida guardada (sin cobrarla).</summary>
+        public void Restaurar(Arma a, int nivel)
+        {
+            if (!a) return;
+            nivel = Mathf.Clamp(nivel, 1, a.NivelMax);
+            foreach (var p in poseidas) if (p.arma == a) { p.nivel = nivel; Aplicar(); AlCambiar?.Invoke(); return; }
+            poseidas.Add(new Poseida { arma = a, nivel = nivel }); Aplicar(); AlCambiar?.Invoke();
+        }
         public bool Tiene(Arma a) => Nivel(a) > 0;
         public bool Equipada(Arma a) => a && (Empunada == a || Magica == a);
         public Transform ModeloEmpunada => modelos.TryGetValue(TipoArma.Empunada, out var g) && g ? g.transform : null;
@@ -103,8 +115,17 @@ namespace MidnightAsh
         }
 
         // ------------------------------------------------------------- efectos en combate
+        void SonidoAtaque(Movimiento m)
+        {
+            if (m.tipo != TipoMovimiento.Ataque) return;
+            var efecto = Empunada ? Empunada.efecto : EfectoArma.Ninguno;
+            var clave = efecto == EfectoArma.Siega ? "Arma_Siega" : efecto == EfectoArma.Quemadura ? "Arma_Brasa" : "Arma_Filo";
+            AudioCapilla.Sonar(clave, transform.position);
+        }
+
         void AlImpactar(Combatiente victima, float danio)
         {
+            if (danio > 0f) AudioCapilla.Sonar("Arma_Impacto", victima.transform.position);
             if (!Empunada || Empunada.efecto != EfectoArma.Quemadura || !victima.Atributos.Vivo) return;
             var n = Empunada.Nivel(Nivel(Empunada));
             Quemadura.Aplicar(victima, yo, n.potencia, n.duracion, Empunada.color);
@@ -112,6 +133,7 @@ namespace MidnightAsh
 
         void AlLanzar(Proyectil p)
         {
+            AudioCapilla.Sonar(Magica && Magica.efecto == EfectoArma.Luz ? "Arma_Luz" : "Arma_Orbe", p.transform.position);
             if (!Magica) return;
             var n = Magica.Nivel(Nivel(Magica));
             if (Magica.efecto == EfectoArma.Explosion) p.radioExplosion = n.potencia;

@@ -50,6 +50,8 @@ namespace MidnightAsh
 
         void Start()
         {
+            AudioCapilla.IniciarMusica(gameObject);
+            IniciarAmbiente();
             bolsa = jugador.GetComponent<Bolsa>();
             puntos = FindObjectsByType<PuntoAparicion>().ToList();
             if (puntos.Count == 0) CrearAnillo();
@@ -74,9 +76,27 @@ namespace MidnightAsh
         Transform PuntoTienda => puestoTienda ? puestoTienda : brasero ? brasero.transform : null;
         public bool CercaDeLaTienda => PuntoTienda && Vector3.Distance(jugador.transform.position, PuntoTienda.position) < distanciaTienda;
 
+        bool ambiente;
+        /// <summary>Fuego del brasero y viento (también suenan en el menú principal).</summary>
+        public void IniciarAmbiente()
+        {
+            if (ambiente) return; ambiente = true;
+            if (brasero) AudioCapilla.Bucle("Brasero_Fuego", brasero.transform, 0.55f, true);
+            AudioCapilla.Bucle("Viento", transform, 0.22f, false);
+        }
+
+        /// <summary>Al cargar una partida guardada: esa oleada, con su descanso por delante.</summary>
+        public void FijarOleada(int n) { Numero = Mathf.Max(1, n); Preparar(preparacionInicial); }
+
         void Update()
         {
-            if (Estado == Fase.Derrota) { if (Entrada.Reiniciar) SceneManager.LoadScene(SceneManager.GetActiveScene().name); return; }
+            if (Estado == Fase.Derrota)
+            {
+                if (HUD.SinEntrada) return;
+                if (Entrada.Reiniciar) { MenuPrincipal.Saltar = true; SceneManager.LoadScene(SceneManager.GetActiveScene().name); }
+                else if (Entrada.Cerrar) { MenuPrincipal.Saltar = false; SceneManager.LoadScene(SceneManager.GetActiveScene().name); }
+                return;
+            }
             if (!jugador.Atributos.Vivo) { Perder(); return; }
             switch (Estado)
             {
@@ -127,6 +147,7 @@ namespace MidnightAsh
             Numero++; Jefe = null;
             if (Numero - 1 > Record) { Record = Numero - 1; PlayerPrefs.SetInt("MidnightAsh.RecordOleadas", Record); }
             Preparar(descanso);
+            Guardado.Guardar(this);   // cada descanso es un punto de guardado: «Continuar partida» vuelve aquí
         }
 
         void Perder()
@@ -171,49 +192,119 @@ namespace MidnightAsh
         }
 
         // ------------------------------------------------------------- HUD
+        Combatiente ObjetivoVisible()
+        {
+            if (jugador.Objetivo && jugador.Objetivo.Atributos.Vivo) return jugador.Objetivo;
+            Combatiente mejor = null; float md = 9f; var p = jugador.transform.position; var f = jugador.transform.forward;
+            foreach (var e in Enemigo.Vivos)
+            {
+                if (!e || e.esJefe || !e.Combatiente.Atributos.Vivo) continue;
+                var d = e.transform.position - p; d.y = 0f; float m = d.magnitude;
+                if (m < md && Vector3.Dot(d / Mathf.Max(m, 0.01f), f) > 0.3f) { md = m; mejor = e.Combatiente; }
+            }
+            return mejor;
+        }
+
+        static string Reloj(float s) { int t = Mathf.CeilToInt(Mathf.Max(0f, s)); return $"{t / 60}:{t % 60:00}"; }
+
+        static void Habilidad(Rect r, string icono, string tecla, float falta, float total, bool usable)
+        {
+            HUD.Imagen(r, "Marco_Habilidad");
+            var dentro = new Rect(r.x + r.width * 0.18f, r.y + r.height * 0.18f, r.width * 0.64f, r.height * 0.64f);
+            HUD.Imagen(dentro, icono, usable && falta <= 0f ? Color.white : new Color(0.45f, 0.45f, 0.45f, 1f));
+            if (falta > 0f && Event.current.type == EventType.Repaint)
+            {
+                GUI.color = new Color(0f, 0f, 0f, 0.55f);
+                GUI.DrawTexture(new Rect(dentro.x, dentro.y, dentro.width, dentro.height * Mathf.Clamp01(falta / Mathf.Max(0.01f, total))), Texture2D.whiteTexture);
+                GUI.color = Color.white;
+                HUD.Texto(dentro, falta.ToString(falta < 10f ? "0.0" : "0"), HUD.Estilo(24, TextAnchor.MiddleCenter, FontStyle.Bold), Color.white);
+            }
+            var tab = new Rect(r.center.x - 24, r.yMax - 16, 48, 30);
+            HUD.Placa(tab); HUD.Texto(tab, tecla, HUD.Estilo(16, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Oro);
+        }
+
+        static void Arma(Rect r, Arma a, Arsenal ars, int tam)
+        {
+            HUD.Placa(r);
+            if (!a) { HUD.Texto(r, "Sin arma", HUD.Estilo(tam, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Gris); return; }
+            float ic = r.height * 1.4f;
+            HUD.Imagen(new Rect(r.x - ic * 0.2f, r.center.y - ic / 2f, ic, ic), HUD.IconoArma(a));
+            HUD.Texto(new Rect(r.x + ic * 0.9f, r.y + 2, r.width - ic, r.height * 0.6f), a.nombre, HUD.Estilo(tam, TextAnchor.MiddleLeft, FontStyle.Bold), HUD.Hueso);
+            HUD.Gemas(new Rect(r.x + ic * 0.9f, r.y + r.height * 0.6f, 0f, r.height * 0.26f), ars.Nivel(a), a.NivelMax);
+        }
+
         void OnGUI()
         {
             if (!jugador) return;
             var a = jugador.Atributos;
-            HUD.Barra(new Rect(24, 22, 320, 18), a.Vida / a.vidaMax, new Color(0.75f, 0.15f, 0.15f));
-            HUD.Barra(new Rect(24, 44, 260, 12), a.Resistencia / a.resistenciaMax, new Color(0.35f, 0.75f, 0.35f));
-            if (control)
+            var objetivo = ObjetivoVisible();
+            HUD.EnemigosVisibles(objetivo);
+            HUD.Vitales(a, control);
+            var previa = HUD.Lienzo(); float W = HUD.Ancho, H = HUD.AltoVirtual, cx = W / 2f;
+
+            bool compra = tienda && tienda.Abierta;   // con la tienda abierta, el panel ocupa el centro: fuera lo que taparía
+            // arriba al centro: el brasero, la fase y el tiempo o los enemigos que quedan
+            if (!compra) {
+            HUD.Imagen(new Rect(cx - 24, 4, 48, 48), "Icono_Llama");
+            string etiqueta = Estado == Fase.Oleada ? $"Oleada {Numero}" : Estado == Fase.Preparacion ? "Descanso" : "";
+            string grande = Estado == Fase.Oleada ? $"{Vivos + PorAparecer}" : Estado == Fase.Preparacion ? Reloj(Restante) : "";
+            HUD.Texto(new Rect(cx - 160, 48, 320, 26), etiqueta, HUD.Estilo(20, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Hueso);
+            HUD.Separador(new Rect(cx - 170, 74, 340, 14));
+            HUD.Texto(new Rect(cx - 160, 84, 320, 54), grande, HUD.Estilo(46, TextAnchor.MiddleCenter, FontStyle.Bold), Estado == Fase.Oleada ? HUD.Hueso : HUD.Oro);
+            if (Estado == Fase.Oleada) HUD.Texto(new Rect(cx - 160, 134, 320, 22), Vivos + PorAparecer == 1 ? "enemigo" : "enemigos", HUD.Estilo(14), HUD.Gris);
+            if (Estado == Fase.Preparacion && !(tienda && tienda.Abierta))
+                HUD.Texto(new Rect(cx - 380, 140, 760, 26),
+                          CercaDeLaTienda ? $"E · {(puestoTienda ? "Puesto del herrero" : "Tienda del brasero")}     ·     G · Empezar ya"
+                                          : $"{(puestoTienda ? "Ve al puesto del herrero" : "Vuelve al brasero")} para comprar     ·     G · Empezar ya", HUD.Estilo(16, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Ceniza);
+            }
+
+            // arriba a la derecha: oleada, ceniza, récord y el enemigo al que miras
+            HUD.Placa(new Rect(W - 262, 14, 240, 58));
+            HUD.Texto(new Rect(W - 262, 14, 240, 58), $"Oleada {Numero}", HUD.Estilo(25, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Hueso);
+            HUD.Imagen(new Rect(W - 64, 78, 34, 34), "Icono_Ceniza");
+            HUD.Texto(new Rect(W - 300, 76, 230, 38), $"{(bolsa ? bolsa.Ceniza : 0)}", HUD.Estilo(28, TextAnchor.MiddleRight, FontStyle.Bold), HUD.Ceniza);
+            HUD.Texto(new Rect(W - 300, 112, 270, 20), $"Récord: oleada {Record}", HUD.Estilo(13, TextAnchor.MiddleRight), HUD.Gris);
+            HUD.Objetivo(Jefe && objetivo == Jefe.Combatiente ? null : objetivo, 140);   // el guardián ya tiene su barra abajo
+
+            // abajo: habilidades a la izquierda, armas a la derecha, guardián en el centro
+            if (control && !compra)
             {
-                for (int i = 0; i < control.cargasMax; i++) HUD.Barra(new Rect(24 + i * 26, 62, 22, 8), Mathf.Clamp01(control.Cargas - i), new Color(0.9f, 0.85f, 0.5f));
-                HUD.Texto(new Rect(24, 74, 520, 22), $"1 Conjuro {(control.FaltaProyectil > 0 ? control.FaltaProyectil.ToString("0.0") : "listo")} · 2 Barrera · 3 Canalización {(control.FaltaCuracion > 0 ? control.FaltaCuracion.ToString("0") : "lista")}", HUD.Estilo(14, TextAnchor.MiddleLeft), Color.white);
+                Habilidad(new Rect(26, H - 136, 96, 96), "Icono_Conjuro", "1", control.FaltaProyectil, control.enfriamientoProyectil, true);
+                Habilidad(new Rect(136, H - 136, 96, 96), "Icono_Barrera", "2", 0f, 1f, a.Resistencia > 5f);
+                Habilidad(new Rect(246, H - 136, 96, 96), "Icono_Canalizacion", "3", control.FaltaCuracion, control.enfriamientoCuracion, true);
             }
             var ars = jugador.GetComponent<Arsenal>();
-            if (ars) HUD.Texto(new Rect(24, 96, 520, 22), $"{(ars.Empunada ? $"{ars.Empunada.nombre} {ars.Nivel(ars.Empunada)}" : "Sin arma")}{(ars.Magica ? $" · {ars.Magica.nombre} {ars.Nivel(ars.Magica)}" : "")}", HUD.Estilo(14, TextAnchor.MiddleLeft), HUD.Ceniza);
-            HUD.Texto(new Rect(Screen.width - 260, 18, 236, 34), $"{(bolsa ? bolsa.Ceniza : 0)} ceniza", HUD.Estilo(24, TextAnchor.MiddleRight, FontStyle.Bold), HUD.Ceniza);
-            HUD.Texto(new Rect(Screen.width - 260, 50, 236, 22), $"Récord: oleada {Record}", HUD.Estilo(13, TextAnchor.MiddleRight), new Color(0.8f, 0.78f, 0.75f));
-
-            var centro = HUD.Estilo(20, TextAnchor.MiddleCenter, FontStyle.Bold);
-            string arriba = Estado switch
+            if (ars && !compra)
             {
-                Fase.Preparacion => $"Oleada {Numero} en {Mathf.CeilToInt(Mathf.Max(0f, Restante))} s",
-                Fase.Oleada => $"Oleada {Numero} · {Vivos + PorAparecer} enemigos",
-                _ => "",
-            };
-            HUD.Texto(new Rect(Screen.width / 2f - 250, 14, 500, 30), arriba, centro, Color.white);
-            if (Estado == Fase.Preparacion && !(tienda && tienda.Abierta))
-                HUD.Texto(new Rect(Screen.width / 2f - 300, 44, 600, 24),
-                          CercaDeLaTienda ? $"E · {(puestoTienda ? "Puesto del herrero" : "Tienda del brasero")}   ·   G · Empezar ya"
-                                          : $"{(puestoTienda ? "Ve al puesto del herrero" : "Vuelve al brasero")} para comprar · G · Empezar ya", HUD.Estilo(15), HUD.Ceniza);
+                Arma(new Rect(W - 380, H - 96, 344, 66), ars.Empunada, ars, 22);
+                if (ars.Magica) Arma(new Rect(W - 330, H - 166, 294, 52), ars.Magica, ars, 18);
+            }
             if (Jefe && Jefe.Combatiente.Atributos.Vivo)
             {
                 var g = Jefe.Combatiente.Atributos;
-                HUD.Texto(new Rect(Screen.width / 2f - 260, Screen.height - 74, 520, 24), "Guardián de Ceniza", HUD.Estilo(18), Color.white);
-                HUD.Barra(new Rect(Screen.width / 2f - 260, Screen.height - 48, 520, 16), g.Vida / g.vidaMax, new Color(0.8f, 0.3f, 0.1f));
-                HUD.Barra(new Rect(Screen.width / 2f - 260, Screen.height - 28, 520, 6), g.Postura / g.posturaMax, new Color(0.95f, 0.8f, 0.3f));
+                var placa = new Rect(cx - 180, H - 138, 360, 46);
+                HUD.Placa(placa, true); HUD.Texto(placa, "Guardián de Ceniza", HUD.Estilo(21, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Hueso);
+                HUD.BarraAdornada(new Rect(cx - 370, H - 94, 740, 46), g.Vida / g.vidaMax, new Color(0.9f, 0.3f, 0.06f), "jefe", true);
+                HUD.Barra(new Rect(cx - 300, H - 44, 600, 7), g.Postura / g.posturaMax, new Color(0.95f, 0.8f, 0.3f));
             }
-            if (Time.time < avisoHasta) HUD.Texto(new Rect(0, Screen.height * 0.28f, Screen.width, 40), aviso, HUD.Estilo(30, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Ceniza);
+
+            // avisos y derrota
+            if (Time.time < avisoHasta)
+            {
+                HUD.Texto(new Rect(0, H * 0.26f, W, 50), aviso, HUD.Estilo(36, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Oro);
+                HUD.Separador(new Rect(cx - 240, H * 0.26f + 50, 480, 16));
+            }
             if (Time.time - jugador.UltimoEventoTiempo < 0.8f && jugador.UltimoEvento != "Golpe")
-                HUD.Texto(new Rect(Screen.width / 2f - 150, Screen.height / 2f - 80, 300, 30), jugador.UltimoEvento, HUD.Estilo(18), Color.white);
+                HUD.Texto(new Rect(cx - 220, H / 2f - 96, 440, 36), jugador.UltimoEvento, HUD.Estilo(24, TextAnchor.MiddleCenter, FontStyle.Bold), Color.white);
             if (Estado == Fase.Derrota)
             {
-                HUD.Texto(new Rect(0, Screen.height / 2f - 40, Screen.width, 50), "HAS CAÍDO", HUD.Estilo(36, TextAnchor.MiddleCenter, FontStyle.Bold), new Color(0.9f, 0.3f, 0.2f));
-                HUD.Texto(new Rect(0, Screen.height / 2f + 10, Screen.width, 30), $"Aguantaste {Numero - 1} oleadas · {(bolsa ? bolsa.Total : 0)} ceniza · R para reiniciar", HUD.Estilo(18), Color.white);
+                HUD.Oscurecer(0.55f);
+                HUD.Texto(new Rect(0, H / 2f - 80, W, 84), "HAS CAÍDO", HUD.Estilo(66, TextAnchor.MiddleCenter, FontStyle.BoldAndItalic), new Color(0.88f, 0.18f, 0.12f));
+                HUD.Separador(new Rect(cx - 280, H / 2f + 8, 560, 18));
+                HUD.Texto(new Rect(0, H / 2f + 32, W, 30), $"Aguantaste {Numero - 1} oleadas  ·  {(bolsa ? bolsa.Total : 0)} ceniza", HUD.Estilo(20), HUD.Hueso);
+                HUD.Texto(new Rect(0, H / 2f + 70, W, 26), "R para reintentar  ·  Esc para el menú", HUD.Estilo(16, TextAnchor.MiddleCenter, FontStyle.Bold), HUD.Ceniza);
             }
+            GUI.matrix = previa;
         }
     }
 

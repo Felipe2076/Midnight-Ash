@@ -16,8 +16,17 @@ namespace MidnightAsh.Tests
         // superar una oleada guarda el récord en PlayerPrefs: la prueba no debe tocar el del jugador
         const string ClaveRecord = "MidnightAsh.RecordOleadas";
         int? recordPrevio;
-        [SetUp] public void GuardarRecord() => recordPrevio = PlayerPrefs.HasKey(ClaveRecord) ? PlayerPrefs.GetInt(ClaveRecord) : null;
-        [TearDown] public void RestaurarRecord() { if (recordPrevio.HasValue) PlayerPrefs.SetInt(ClaveRecord, recordPrevio.Value); else PlayerPrefs.DeleteKey(ClaveRecord); }
+        string rutaGuardado;
+        [SetUp] public void GuardarRecord()
+        {
+            recordPrevio = PlayerPrefs.HasKey(ClaveRecord) ? PlayerPrefs.GetInt(ClaveRecord) : null;
+            rutaGuardado = Guardado.Ruta; Guardado.Ruta = System.IO.Path.Combine(Application.temporaryCachePath, "partida_prueba.json");   // la partida del jugador, intacta
+        }
+        [TearDown] public void RestaurarRecord()
+        {
+            if (recordPrevio.HasValue) PlayerPrefs.SetInt(ClaveRecord, recordPrevio.Value); else PlayerPrefs.DeleteKey(ClaveRecord);
+            Guardado.Borrar(); Guardado.Ruta = rutaGuardado; Time.timeScale = 1f;
+        }
 
         static void Colocar(Combatiente c, Vector3 pos, Vector3 mirarA)
         {
@@ -27,6 +36,7 @@ namespace MidnightAsh.Tests
 
         IEnumerator Cargar()
         {
+            MenuPrincipal.Saltar = true;
             SceneManager.LoadScene("Oleadas");
             yield return null; yield return null;
             modo = Object.FindAnyObjectByType<ModoOleadas>();
