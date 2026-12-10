@@ -1,0 +1,9 @@
+{
+    "name": "MidnightAsh",
+    "rootNamespace": "MidnightAsh",
+    "references": ["Unity.InputSystem"],
+    "versionDefines": [
+        { "name": "com.unity.inputsystem", "expression": "1.0.0", "define": "MIDNIGHT_INPUTSYSTEM" }
+    ],
+    "autoReferenced": true
+}

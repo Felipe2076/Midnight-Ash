@@ -1,0 +1,272 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1078106629474246967
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_Name
+      value: Necrofago
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      propertyPath: m_CullingMode
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7490144986207491310}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3181186681714480816}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6554407892909499796}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8901193612265132984}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3331875642282985518}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4449645296918364036}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6883734605605266864}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 9074878688459175865}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6718108853612108708}
+  m_SourcePrefab: {fileID: 100100000, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+--- !u!1 &159699208805506150 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 4a4592250d7fe3447822fc0bd3a0c536, type: 3}
+  m_PrefabInstance: {fileID: 1078106629474246967}
+  m_PrefabAsset: {fileID: 0}
+--- !u!143 &7490144986207491310
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 1.7
+  m_Radius: 0.5
+  m_SlopeLimit: 45
+  m_StepOffset: 0.4
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0
+  m_Center: {x: 0, y: 0.85, z: 0}
+--- !u!114 &3181186681714480816
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d11b7cbba26c8034890258d3e9381917, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.ReproductorAnimacion
+--- !u!114 &6554407892909499796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18f3340e406c1704e96e6d1ba369586b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Atributos
+  vidaMax: 60
+  resistenciaMax: 999
+  posturaMax: 40
+  regenResistencia: 30
+  esperaResistencia: 0.6
+  regenPostura: 8
+  esperaPostura: 2
+--- !u!114 &8901193612265132984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 997fda49ef0ae9b43a8b7fcd44b68f41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Combatiente
+  movimientos: {fileID: 11400000, guid: 0e04683bae9e4f14c882fc9d301df4f8, type: 2}
+  duracionAturdido: 1
+  ventanaReplica: 1.2
+  multiplicadorReplica: 2.5
+  anguloDefensa: 70
+  giroVelocidad: 720
+  inercia: 0.09
+  armaduraAlAtacar: 0
+  capas:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  reposo: Reposo
+  bando: 1
+  proyectilPrefab: {fileID: 0}
+--- !u!114 &3331875642282985518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31bb6f277d1277142a0a32dda756adb2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.VozCombatiente
+  esfuerzo: 
+  golpeFuerte: 
+  dolor: 
+  muerte: 
+  reposo: 
+  cansado: 
+  probEsfuerzo: 0.55
+  cadaReposo: {x: 0, y: 0}
+  zancada: 0.9
+  tonoVoz: 1
+  tonoPasos: 1
+  volumenPasos: 0.7
+--- !u!114 &4449645296918364036
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e95d93d2db33f1c47bb68d04e0a89c21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Inclinacion
+  porGiro: 2.5
+  porAceleracion: 0.8
+  maxLadeo: 6
+  maxCabeceo: 4
+  suavizado: 0.15
+  velocidadPlena: 1.5
+--- !u!114 &6883734605605266864
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8397f84725d02f14393624d50b3aa60e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.EfectosCombatiente
+  impacto: ImpactoPodrido
+  radioPiel: 0.22
+--- !u!114 &9074878688459175865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 82a9a872d64732a4496261c04cec1b61, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.Enemigo
+  recompensa: 12
+  retirarTras: 2.5
+  hundir: 1.2
+  esJefe: 0
+--- !u!114 &6718108853612108708
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 159699208805506150}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27d517a444486b740b5cf9319cae3e25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.IANecrofago
+  jugador: {fileID: 0}
+  deambular: 0.36
+  correr: 1.45
+  distanciaVision: 10
+  anguloVision: 70
+  distanciaMecha: 2.5
+  radioExplosion: 3.5
+  danioExplosion: 60
+  posturaExplosion: 90
+  brilloReposo: 1
+  brilloMecha: 6

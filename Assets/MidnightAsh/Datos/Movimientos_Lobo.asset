@@ -1,0 +1,406 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 402d9f7f61e344546a74a69baf468d95, type: 3}
+  m_Name: Movimientos_Lobo
+  m_EditorClassIdentifier: MidnightAsh::MidnightAsh.ConjuntoMovimientos
+  movimientos:
+  - nombre: Guardia
+    clip: {fileID: -623603649343465320, guid: 5c0367a82c27c4543976dc347ad3b2a9, type: 3}
+    tipo: 0
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Avance
+    clip: {fileID: -623603649343465320, guid: 6f8b36a57a5adb248b006aa2f3984bcc, type: 3}
+    tipo: 0
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Carrera
+    clip: {fileID: -623603649343465320, guid: 6a49c536f39e2e140b20b2411a320ac5, type: 3}
+    tipo: 0
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Retroceso
+    clip: {fileID: -623603649343465320, guid: 1534e13a207c1db4397e8c09b8de2673, type: 3}
+    tipo: 0
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: PasoLateral
+    clip: {fileID: -623603649343465320, guid: 35973ef2ca974e24a8234c9d8417344f, type: 3}
+    tipo: 0
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Amenaza
+    clip: {fileID: -623603649343465320, guid: e8b6709be9561cc4198f06354699c578, type: 3}
+    tipo: 0
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Ataque
+    clip: {fileID: -623603649343465320, guid: b262dbbec406fbc4abc6b9cd3ea2f6c5, type: 3}
+    tipo: 1
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 15
+    danio: 18
+    danioPostura: 22
+    activoDesde: 10
+    activoHasta: 16
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.7
+    alcance: 0.4
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 17
+  - nombre: Zarpazo
+    clip: {fileID: -623603649343465320, guid: c59c05c84c66a4346a8805c404d18783, type: 3}
+    tipo: 1
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 30
+    danio: 32
+    danioPostura: 45
+    activoDesde: 15
+    activoHasta: 20
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Chest
+    radio: 1
+    alcance: 1.1
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Contraataque
+    clip: {fileID: -623603649343465320, guid: 714c590170dd41f47906d53d69b0210e, type: 3}
+    tipo: 1
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 30
+    danio: 24
+    danioPostura: 30
+    activoDesde: 12
+    activoHasta: 16
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.7
+    alcance: 0.4
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0.7}
+    desplazamientoDesde: 9
+    desplazamientoHasta: 12
+    cancelableDesde: 24
+  - nombre: Replica
+    clip: {fileID: -623603649343465320, guid: 208101c2b6585d447b83fc35bea24914, type: 3}
+    tipo: 1
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 18
+    danioPostura: 40
+    activoDesde: 6
+    activoHasta: 10
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.8
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Parry
+    clip: {fileID: -623603649343465320, guid: 415fe1de52fc0a14ca3328f15c6c2f14, type: 3}
+    tipo: 3
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 10
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 5
+    parryHasta: 11
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 14
+  - nombre: Desvio
+    clip: {fileID: -623603649343465320, guid: 9e2d8317274e37b4184177752edfee0f, type: 3}
+    tipo: 3
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 10
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 5
+    parryHasta: 11
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 14
+  - nombre: Proteccion
+    clip: {fileID: -623603649343465320, guid: 898e2527d510d804d8cc3539298e7cdf, type: 3}
+    tipo: 5
+    bucle: 1
+    velocidad: 1
+    costeResistencia: 15
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Esquiva
+    clip: {fileID: -623603649343465320, guid: f210c5bd6164f8b4ca7a731c2ced06c9, type: 3}
+    tipo: 2
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 20
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 5
+    invulnerableHasta: 13
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: -1.3, y: 0, z: 0}
+    desplazamientoDesde: 7
+    desplazamientoHasta: 13
+    cancelableDesde: 17
+  - nombre: SaltoAtras
+    clip: {fileID: -623603649343465320, guid: 46477753c2f39534a878573bd684c817, type: 3}
+    tipo: 2
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 20
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 6
+    invulnerableHasta: 14
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: -1.5}
+    desplazamientoDesde: 8
+    desplazamientoHasta: 15
+    cancelableDesde: 19
+  - nombre: Golpe
+    clip: {fileID: -623603649343465320, guid: 30aced4f06db8d24ba2316d9a3ce03ec, type: 3}
+    tipo: 7
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0
+  - nombre: Muerte
+    clip: {fileID: -623603649343465320, guid: 852c268aa322df342affaecee208cd02, type: 3}
+    tipo: 7
+    bucle: 0
+    velocidad: 1
+    costeResistencia: 0
+    danio: 0
+    danioPostura: 0
+    activoDesde: 0
+    activoHasta: 0
+    activo2Desde: 0
+    activo2Hasta: 0
+    hueso: Hand.R
+    radio: 0.5
+    alcance: 0.3
+    invulnerableDesde: 0
+    invulnerableHasta: 0
+    parryDesde: 0
+    parryHasta: 0
+    desplazamiento: {x: 0, y: 0, z: 0}
+    desplazamientoDesde: 0
+    desplazamientoHasta: 0
+    cancelableDesde: 0

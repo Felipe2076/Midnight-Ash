@@ -1,0 +1,111 @@
+{
+  "base": "C:\\Users\\aixav\\Documents\\Codex\\2026-12-05\\new-chat\\outputs\\Midnight_Ash_Combate_V3.blend",
+  "input_vertices": 24231,
+  "input_triangles": 28796,
+  "input_bones": 24,
+  "welded_surface_vertices": 13434,
+  "zones": {
+    "Hombro.L": [
+      78,
+      73,
+      86
+    ],
+    "Axila.L": [
+      85,
+      75,
+      68
+    ],
+    "Codo.L": [
+      89,
+      82,
+      65
+    ],
+    "Muneca.L": [
+      67,
+      66,
+      78
+    ],
+    "Rodilla.L": [
+      67,
+      79,
+      78
+    ],
+    "Corvejon.L": [
+      52,
+      50,
+      53
+    ],
+    "Base_de_los_dedos.L": [
+      88,
+      99,
+      99
+    ],
+    "Hombro.R": [
+      71,
+      82,
+      82
+    ],
+    "Axila.R": [
+      75,
+      74,
+      77
+    ],
+    "Codo.R": [
+      100,
+      79,
+      65
+    ],
+    "Muneca.R": [
+      65,
+      66,
+      75
+    ],
+    "Rodilla.R": [
+      73,
+      80,
+      74
+    ],
+    "Corvejon.R": [
+      48,
+      46,
+      46
+    ],
+    "Base_de_los_dedos.R": [
+      86,
+      96,
+      102
+    ],
+    "Cintura": [
+      175,
+      186,
+      178
+    ],
+    "Pelvis_exterior": [
+      259,
+      391,
+      335
+    ],
+    "TailMid": [
+      103,
+      123,
+      130
+    ],
+    "TailTip": [
+      78,
+      72,
+      71
+    ]
+  },
+  "vertices": 23914,
+  "triangles": 47836,
+  "quads": 9088,
+  "bones": 29,
+  "max_influences": 4,
+  "max_weight_error": 5.21540641784668e-08,
+  "root": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "twist_test_degrees": 41.249998586564885
+}
